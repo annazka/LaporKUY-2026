@@ -1,95 +1,62 @@
 # LaporKUY!
 
-LaporKUY! is a website for reporting infrastructure damage in Jakarta with a photo and location, then tracking its status and repair progress through completion. AI helps analyze photos and identify reports of the same damage. Reporters can earn points and redeem them for demo vouchers.
+**Short pitch**
 
-**Website:** [laporkuy.online](https://laporkuy.online)
+Report damaged infrastructure in Jakarta with a photo and a map pin. Track repairs, and add evidence to an existing case when the damage matches.
 
-**Stage:** First Draft Submission — MIA 2026
+**Try it out**
 
-## Tech stack
+- Live demo: https://laporkuy.online/
+- Public report explorer: https://laporkuy.online/profile/reports
+- Source code: https://github.com/annazka/LaporKUY-2026
+- Local setup: https://github.com/annazka/LaporKUY-2026/blob/uji-coba/README.md#run-the-project-locally
 
-| Area | Technology |
-| --- | --- |
-| Frontend and API | Next.js 16 (App Router), React 19, TypeScript |
-| Styling and icons | CSS, Tailwind CSS 4, Lucide |
-| Authentication | Supabase Auth |
-| Database and photo storage | Supabase PostgreSQL and Storage |
-| Photo analysis and comparison | Google Gemini API |
-| Maps | Leaflet and OpenStreetMap |
-| Image processing | Sharp |
-| Hosting | Vercel |
+## Inspiration
 
-## Run the project locally
+When several people see the same pothole, they may each report it without knowing whether anyone is already handling it. Residents need a way to follow what happens after submitting a photo. Operators need to know when several submissions are evidence for one repair.
 
-### 1. Clone the repository and install dependencies
+We built LaporKUY! for Jakarta residents and the operators who review infrastructure reports. We started with a concrete question: can a resident submit useful evidence and later check what changed at that location?
 
-You’ll need **Node.js 22.13 or later**, npm, a Supabase project, and a Google Gemini API key for AI features.
+## What it does
 
-```bash
-git clone https://github.com/annazka/LaporKUY-2026.git
-cd LaporKUY-2026
-npm install
-```
+Residents upload a photo and mark the location on a map. Google Gemini suggests a damage category and describes what it can see in the photo. An operator can verify the report, schedule the repair, and post progress updates with evidence.
 
-### 2. Configure the environment
+LaporKUY! can attach a submission to an existing case when the category matches, the locations are within 25 metres, and the photos show the **same physical damage**. Similar-looking potholes can remain separate cases. Evidence from an additional account counts as support, and each account counts once per case.
 
-Create an `.env.local` file in the project root.
+Anyone can browse the public map, filter reports by status and date, and open a case to follow its timeline. The original reporter can confirm the finished repair or ask for another inspection. The prototype also demonstrates points and voucher redemption for confirmed repairs.
 
-```dotenv
-SUPABASE_URL=https://PROJECT_ID.supabase.co
-SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-GEMINI_MODEL=YOUR_GEMINI_MODEL_NAME
-```
+## How we built it
 
-Replace the placeholders with your project’s values. Choose a Gemini model that supports image input and is available to your API key. The server reads these variables. Keep API keys and `.env.local` out of GitHub.
+Next.js, React, and TypeScript power the website and API. Supabase provides authentication, PostgreSQL, and photo storage. The server uses Google Gemini for photo analysis and visual comparison. Sharp prepares comparison images, Leaflet renders the maps, and Vercel hosts the app. OpenStreetMap supplies map data, and Photon supports address search.
 
-### 3. Set up Supabase
+The matching process first filters by category and distance, then compares the photos. The database rechecks that the case is still eligible before attaching the evidence. Reports with uncertain matches can remain separate. The public explorer counts cases independently of upvotes so repeated evidence does not inflate the case total.
 
-- For a new database, run the SQL files in [`supabase/migrations`](supabase/migrations) in filename order. Skip the initial migration if it has already been applied.
-- In **Authentication → URL Configuration**, add `http://localhost:3000/auth/confirm` and `http://localhost:3000/auth/reset` to **Redirect URLs** for local testing.
-- Install the email templates from [`supabase/templates`](supabase/templates) in the Supabase email settings. Update the domain in the templates to match your test environment.
-- Public sign-up creates a resident account. To test the operator dashboard, assign the `operator` role through Supabase. See [`docs/setup-admin-account.sql`](docs/setup-admin-account.sql). The code includes no default admin password.
+## Challenges and what we learned
 
-### 4. Start the app
+The hardest part was deciding when two photos show the same damage. Location alone can group two distinct potholes on one street, and different viewpoints can make the same pothole look different. We narrowed the candidate set before asking the model to compare images and kept operator verification in the workflow.
 
-```bash
-npm run dev
-```
+We also learned to treat a failed map load separately from a failed report load. Users can still read the report list if map tiles fail. We designed the repair timeline to preserve schedule changes and use the latest repair evidence when available, so a resolved case does not display its original damage photo as the repair result.
 
-Open **http://localhost:3000**. Photo analysis and report submission require valid Supabase and Gemini configuration.
+## Work completed during LaunchPad Hacks
 
-To run a production build locally, use these commands.
+The original repository records the first implementation and initial Gemini integration on October 19, 2026. The team added the draggable location pin, photo-based report fields, and visual duplicate matching on October 30. Public report analytics and exploration followed on November 9, with address and coordinate search on November 10. The team also prepared the English interface for this submission.
 
-```bash
-npm run build
-npm start
-```
+The submission repository is a copy of our existing LaporKUY! project, which was also prepared for MIA 2026. The copy has rewritten Git timestamps. The original repository preserves the development dates listed above. Third-party technology and assets are credited below.
 
-## Current progress
+Original development history: https://github.com/annazka/LaporKUY/commits/uji-coba/
 
-The first version covers resident reporting and operator workflows.
+## Demo walkthrough
 
-- **Landing page** with an introduction to LaporKUY!, an interactive walkthrough, report photos, a Jakarta map, report summaries, vouchers, an FAQ, and a footer. The background video changes with the time in Jakarta.
-- **Resident accounts** with sign-up, email confirmation, sign-in, password recovery, a dashboard, a personal report list, and a point balance.
-- **Report submission** with photo uploads, an AI-generated category and description, and location selection using a draggable map pin or GPS.
-- **Duplicate report matching** based on the same category, a distance of up to 25 meters, and an AI photo comparison that identifies the same physical damage. Contributions from additional accounts count as upvotes. Each account counts once per case.
-- **Repair tracking** with statuses, schedules, progress updates, target-date history, and the latest repair photo. Reporters can confirm the repair or request another inspection.
-- **Operator dashboard** with an overview, a repair queue, report verification, an operations map, photo-backed progress updates, voucher management, and an audit log.
-- **Points and vouchers** with a balance, a filterable catalog, and a demo redemption flow.
+1. Open the [public report explorer](https://laporkuy.online/profile/reports). No account is required.
+2. Choose a status or date range. Select a category in the chart to filter the map and report list.
+3. Open a report to see its status and available evidence. The landing page’s [How it works](https://laporkuy.online/#cara-kerja) section also illustrates the full flow from submission through repair confirmation.
+4. To try the authenticated workflow, create a resident account and confirm your email. Select **Submit a report**, upload an authorized photo of infrastructure damage, and choose a location. For a demo, you can stop at the analysis and location preview without creating a test case in the live data. Operator actions require an authorized operator account.
 
-LaporKUY! is a **prototype**. Operators verify AI results. The app has no official government integration. Points and vouchers are for demonstration and have no real-world value.
+## Scope and credits
 
-## Code checks
+LaporKUY! is a prototype focused on Jakarta. It has no official government integration, and its points and vouchers are for testing. Report counts describe the data in the prototype. AI suggestions still require operator review.
 
-```bash
-npm run typecheck
-npm test
-npm run build
-```
-
-Run the SQL tests in [`tests`](tests) separately against an authorized development database.
-
-## Development workflow
-
-Develop changes on **`uji-coba`** and review them in a preview before merging into **`main`** for production. For design and interaction guidelines, see [`DESIGN.md`](DESIGN.md).
+- **Libraries and services:** Next.js, React, TypeScript, Tailwind CSS, Lucide, Sharp, Leaflet, Supabase, Google Gemini, and Vercel.
+- **Maps and fonts:** OpenStreetMap contributors, Photon by Komoot, and Plus Jakarta Sans.
+- **Data and assets:** The public explorer uses reports supplied to the prototype. Jakarta background media and voucher illustrations are separate from report evidence.
+- **AI assistance:** Gemini assists with photo analysis and duplicate comparison in the app. OpenAI Codex assisted with development and preparation of this submission.
