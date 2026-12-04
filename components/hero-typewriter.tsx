@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const sentences = [
-  "LaporKUY! Laporkan kerusakan infrastruktur. Pantau sampai tuntas.",
-  "Satu langkah kecilmu, berarti untuk perjalanan banyak orang.",
+  "LaporKUY! Report infrastructure damage and follow repairs to completion.",
+  "One small step can make a difference for everyone on the road.",
 ];
 
 export function HeroTypewriter() {

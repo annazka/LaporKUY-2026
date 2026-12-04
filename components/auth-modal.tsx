@@ -55,18 +55,18 @@ export function AuthProvider({children,signedIn}:{children:ReactNode;signedIn:bo
    if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)close();
   }}>
    {auth&&<div className="auth-dialog-content">
-    <button type="button" className="auth-dialog-close" aria-label="Tutup popup" onClick={close}><X size={20}/></button>
+    <button type="button" className="auth-dialog-close" aria-label="Close dialog" onClick={close}><X size={20}/></button>
     <span className="auth-dialog-symbol" aria-hidden="true"><MapPin size={26}/></span>
     <div className="auth-dialog-intro">
-     <h2 id="auth-title">{auth.mode==='login'?'Masuk ke LaporKUY!':'Daftar LaporKUY!'}</h2>
-     <p id="auth-description">{auth.mode==='login'?'Masuk untuk melapor, memantau, dan melihat kontribusimu.':'Buat akun dan ikut menjaga Jakarta, satu laporan setiap waktu.'}</p>
+     <h2 id="auth-title">{auth.mode==='login'?'Sign in to LaporKUY!':'Sign up for LaporKUY!'}</h2>
+     <p id="auth-description">{auth.mode==='login'?'Sign in to submit and track reports and view your contributions.':'Create an account and help care for Jakarta, one report at a time.'}</p>
     </div>
-    <div className="auth-mode-switch" role="group" aria-label="Pilih masuk atau daftar">
-     <button type="button" aria-pressed={auth.mode==='login'} onClick={()=>open('login',auth.next)}>Masuk</button>
-     <button type="button" aria-pressed={auth.mode==='register'} onClick={()=>open('register',auth.next)}>Daftar</button>
+    <div className="auth-mode-switch" role="group" aria-label="Choose sign in or sign up">
+     <button type="button" aria-pressed={auth.mode==='login'} onClick={()=>open('login',auth.next)}>Sign in</button>
+     <button type="button" aria-pressed={auth.mode==='register'} onClick={()=>open('register',auth.next)}>Sign up</button>
     </div>
     <AuthForm key={auth.mode} register={auth.mode==='register'} next={auth.next} onModeChange={mode=>open(mode,auth.next)} onSuccess={close}/>
-    <p className="auth-dialog-trust"><ShieldCheck size={14}/> Identitasmu tetap terlindungi.</p>
+    <p className="auth-dialog-trust"><ShieldCheck size={14}/> Your identity stays private.</p>
    </div>}
   </dialog>
  </AuthContext.Provider>;

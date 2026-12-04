@@ -6,7 +6,7 @@ test('seluruh tujuan navigasi akun dipertahankan setelah login',()=>{
  for(const {href} of accountLinks)assert.equal(safeNext(href),href);
 });
 test('navbar hanya berisi dashboard, jelajah laporan, dan voucher untuk semua peran',()=>{
- const expected=[{href:'/dashboard',label:'Dashboard'},{href:'/profile/reports',label:'Jelajahi laporan'},{href:'/profile/vouchers',label:'Voucher'}];
+ const expected=[{href:'/dashboard',label:'Dashboard'},{href:'/profile/reports',label:'Explore reports'},{href:'/profile/vouchers',label:'Voucher'}];
  for(const signedIn of [false,true])for(const operator of [false,true])assert.deepEqual(headerLinks(signedIn,operator),expected);
 });
 test('sidebar hanya berisi halaman dashboard dan pengelolaan akun',()=>{

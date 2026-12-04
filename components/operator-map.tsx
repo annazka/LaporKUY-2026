@@ -19,7 +19,7 @@ function MapCanvas({reports,onSelect,onRetry}:{reports:Report[];onSelect:(id:str
    map.current=instance;
    observer=new ResizeObserver(()=>{if(!disposed)instance.invalidateSize({animate:false});});observer.observe(canvas.current);
    setLibrary(L);
-  }).catch(()=>{if(!disposed){setLoading(false);setError('Peta belum dapat dimuat. Daftar laporan tetap tersedia.');}});
+  }).catch(()=>{if(!disposed){setLoading(false);setError('The map could not load. The report list is still available.');}});
   return()=>{disposed=true;observer?.disconnect();map.current?.stop();map.current?.remove();map.current=null;};
  },[]);
  useEffect(()=>{
@@ -28,7 +28,7 @@ function MapCanvas({reports,onSelect,onRetry}:{reports:Report[];onSelect:(id:str
   const located=reports.filter(r=>validCoordinates(r.latitude,r.longitude));
   for(const r of located){
    const color=isOverdue(r)?'#d89d9d':missingDailyUpdate(r)||r.status==='submitted'?'#dcc68f':r.status==='completed'?'#a9c8b3':'#aec5d7';
-   const marker=library.marker([r.latitude,r.longitude],{title:r.title,alt:`Pilih laporan ${r.title}`,icon:library.divIcon({className:'admin-map-marker',html:`<span style="background:${color}"></span>`,iconSize:[26,26],iconAnchor:[13,13]})});
+   const marker=library.marker([r.latitude,r.longitude],{title:r.title,alt:`Select report ${r.title}`,icon:library.divIcon({className:'admin-map-marker',html:`<span style="background:${color}"></span>`,iconSize:[26,26],iconAnchor:[13,13]})});
    marker.on('click',()=>onSelect(r.id)).addTo(group);
   }
   if(located.length)map.current.fitBounds(library.latLngBounds(located.map(r=>[r.latitude,r.longitude] as [number,number])),{padding:[35,35],maxZoom:14,animate:false});
@@ -46,7 +46,7 @@ function MapCanvas({reports,onSelect,onRetry}:{reports:Report[];onSelect:(id:str
    const active=()=>!disposed&&layer===current;
    const fail=()=>{
     if(!active())return;
-    setLoading(false);setError(successes?'Sebagian peta belum termuat. Coba lagi.':'Peta belum dapat dimuat. Daftar laporan tetap tersedia.');
+    setLoading(false);setError(successes?'Part of the map could not load. Try again.':'The map could not load. The report list is still available.');
    };
    const watch=()=>{clearTimeout(deadline);deadline=setTimeout(fail,12000);};
    current.on('loading',()=>{if(active()){successes=0;failures=0;setLoading(true);watch();}});
@@ -63,8 +63,8 @@ function MapCanvas({reports,onSelect,onRetry}:{reports:Report[];onSelect:(id:str
  },[library]);
  const center=map.current?.getCenter();
  const external=`https://www.openstreetmap.org/#map=${map.current?.getZoom()||11}/${center?.lat||-6.2}/${center?.lng||106.83}`;
- return <div className="admin-map-wrap"><div ref={canvas} className="admin-map" role="region" aria-label="Peta kendali laporan Jakarta"/>
- {loading&&!error&&<p className="admin-map-message" role="status">Memuat peta…</p>}
- {error&&<div className="admin-map-message" role="alert"><p>{error}</p><button className="btn-secondary btn-sm" onClick={onRetry}>Coba lagi</button><a href={external} target="_blank" rel="noreferrer">Buka OpenStreetMap</a></div>}
+ return <div className="admin-map-wrap"><div ref={canvas} className="admin-map" role="region" aria-label="Jakarta operations map"/>
+ {loading&&!error&&<p className="admin-map-message" role="status">Loading map…</p>}
+ {error&&<div className="admin-map-message" role="alert"><p>{error}</p><button className="btn-secondary btn-sm" onClick={onRetry}>Try again</button><a href={external} target="_blank" rel="noreferrer">Open OpenStreetMap</a></div>}
  </div>;
 }

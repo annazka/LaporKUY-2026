@@ -5,7 +5,7 @@ import {accountLinks} from "@/lib/account-navigation.mjs";
 export function DashboardNav() {
   const path = usePathname();
   return (
-    <nav className="dashboard-side" aria-label="Navigasi akun">
+    <nav className="dashboard-side" aria-label="Account navigation">
       {accountLinks.map(({href, label}) => (
         <Link
           key={href}

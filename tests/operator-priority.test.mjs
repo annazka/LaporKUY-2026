@@ -74,7 +74,7 @@ test('aksi priority menolak nilai prioritas tidak valid sebelum memanggil RPC',a
   });
   const body=await response.json();
   assert.equal(response.status,400);
-  assert.match(body.error,/Prioritas tidak valid/i);
+  assert.match(body.error,/Invalid priority/i);
  }
  assert.equal(called,false);
 });

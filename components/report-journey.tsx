@@ -15,18 +15,18 @@ import {
 const steps = [
   {
     icon: Camera,
-    title: "Kirim foto dan lokasi",
-    text: "Tambahkan foto dan lokasi. AI membantu membaca kerusakan, lalu operator memverifikasi laporanmu.",
+    title: "Send a photo and location",
+    text: "Add a photo and location. AI analyzes the damage, then an operator verifies your report.",
   },
   {
     icon: CalendarClock,
-    title: "Pantau penanganan",
-    text: "Lihat target perbaikan dan pembaruan harian. Jika jadwal berubah, alasannya tetap tercatat.",
+    title: "Track repairs",
+    text: "See the repair target and daily updates. When the schedule changes, the reason stays in the history.",
   },
   {
     icon: Gift,
-    title: "Konfirmasi perbaikan",
-    text: "Konfirmasi hasil perbaikan. Setelah tuntas dan terverifikasi, poinmu bisa ditukar dengan voucher simulasi.",
+    title: "Confirm the repair",
+    text: "Confirm the repair. Once it is complete and verified, you can redeem your points for demo vouchers.",
   },
 ];
 export function ReportJourney({heading}: {heading: ReactNode}) {
@@ -98,7 +98,7 @@ export function ReportJourney({heading}: {heading: ReactNode}) {
     {heading}
     <div className="journey-layout">
       <div className="journey-navigation">
-      <div ref={scrollbar} className="journey-scrollbar" role="scrollbar" tabIndex={0} aria-label="Posisi Cara kerja" aria-orientation="vertical" aria-controls="journey-preview" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-valuetext={`${Math.round(progress * 100)} persen, ${steps[active].title}`}
+      <div ref={scrollbar} className="journey-scrollbar" role="scrollbar" tabIndex={0} aria-label="How it works position" aria-orientation="vertical" aria-controls="journey-preview" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-valuetext={`${Math.round(progress * 100)} persen, ${steps[active].title}`}
         onPointerDown={event => {
           if (!event.isPrimary || event.button !== 0) return;
           event.preventDefault();event.currentTarget.focus({preventScroll:true});
@@ -119,7 +119,7 @@ export function ReportJourney({heading}: {heading: ReactNode}) {
       </div><div
         className="journey-choices"
         role="tablist"
-        aria-label="Tahap pelaporan"
+        aria-label="Reporting stages"
       >
         {steps.map((step, i) => (
           <button
@@ -173,7 +173,7 @@ export function ReportJourney({heading}: {heading: ReactNode}) {
         className="demo-stage"
       >
         <div className="demo-top">
-          <span>Contoh alur laporan</span>
+          <span>Example reporting workflow</span>
         </div>
         <div className="journey-panels">{steps.map((_, index) => <div className="demo-content journey-panel" key={index} aria-hidden={active !== index} inert={active !== index}>
           {index === 0 ? (
@@ -183,18 +183,18 @@ export function ReportJourney({heading}: {heading: ReactNode}) {
                   <div className="demo-pothole" />
                 </div>
                 <span className="demo-photo-label">
-                  <ScanLine size={13} /> Pemeriksaan foto
+                  <ScanLine size={13} /> Photo review
                 </span>
               </div>
               <div className="demo-report-title">
                 <MapPin size={16} />
                 <div>
-                  <strong>Jalan berlubang di sekitar halte</strong>
-                  <small>Lokasi dan bukti dikirim oleh warga</small>
+                  <strong>Pothole near a bus stop</strong>
+                  <small>Location and evidence submitted by a resident</small>
                 </div>
               </div>
               <div className="demo-status">
-                Menunggu verifikasi operator
+                Awaiting operator verification
                 <ArrowRight size={16} />
               </div>
             </>
@@ -202,8 +202,8 @@ export function ReportJourney({heading}: {heading: ReactNode}) {
             <>
               <div className="demo-progress-heading">
                 <div>
-                  <small>Status penanganan</small>
-                  <h3>Dalam perbaikan</h3>
+                  <small>Repair status</small>
+                  <h3>Repair in progress</h3>
                 </div>
                 <strong>
                   65<span>%</span>
@@ -215,32 +215,32 @@ export function ReportJourney({heading}: {heading: ReactNode}) {
               <div className="demo-deadline">
                 <CalendarClock size={19} />
                 <span>
-                  Estimasi perbaikan<b>5 hari pengerjaan</b>
+                  Estimated repair time<b>5 days of work</b>
                 </span>
-                <span className="badge success">Contoh estimasi</span>
+                <span className="badge success">Example estimate</span>
               </div>
               <div className="demo-timeline">
                 <div>
                   <i className="done" />
                   <span>
-                    <strong>Laporan diverifikasi</strong>
-                    <small>Operator menetapkan jadwal dan prioritas.</small>
+                    <strong>Report verified</strong>
+                    <small>The operator sets the schedule and priority.</small>
                   </span>
                   <Check size={14} />
                 </div>
                 <div>
                   <i className="done" />
                   <span>
-                    <strong>Material disiapkan</strong>
-                    <small>Persiapan lokasi dan perlengkapan.</small>
+                    <strong>Materials prepared</strong>
+                    <small>Site and equipment preparation.</small>
                   </span>
                   <Check size={14} />
                 </div>
                 <div>
                   <i />
                   <span>
-                    <strong>Pengaspalan berlangsung</strong>
-                    <small>Pembaruan harian dari operator.</small>
+                    <strong>Paving underway</strong>
+                    <small>Daily update from the operator.</small>
                   </span>
                   <Clock3 size={14} />
                 </div>
@@ -254,20 +254,20 @@ export function ReportJourney({heading}: {heading: ReactNode}) {
                 </div>
                 <span className="badge success">
                   <Check size={12} />
-                  Perbaikan terkonfirmasi
+                  Repair confirmed
                 </span>
-                <h3>Perbaikan selesai</h3>
+                <h3>Repair completed</h3>
                 <p>
-                  Poin masuk setelah laporan selesai
+                  Points are awarded after the case is closed
                   <br />
-                  dan hasil perbaikannya terverifikasi.
+                  and the repair is verified.
                 </p>
               </div>
               <div className="demo-ticket">
                 <Ticket size={25} />
                 <div>
-                  <strong>Jelajah museum</strong>
-                  <small>Contoh voucher simulasi</small>
+                  <strong>Museum visit</strong>
+                  <small>Example demo voucher</small>
                 </div>
                 <ArrowRight size={18} />
               </div>
@@ -275,7 +275,7 @@ export function ReportJourney({heading}: {heading: ReactNode}) {
           )}
         </div>)}</div>
         <div className="demo-footnote">
-          Ilustrasi penggunaan. Angka dan progres di atas adalah contoh.
+          Demo workflow. The figures and progress shown are examples.
         </div>
       </div>
     </div></div></div>

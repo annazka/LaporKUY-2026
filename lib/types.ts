@@ -44,27 +44,27 @@ export type Voucher = {
   valid_until: string;
 };
 export const statusLabels: Record<string, string> = {
-  submitted: "Menunggu verifikasi",
-  verified: "Terverifikasi",
-  scheduled: "Dijadwalkan",
-  in_progress: "Dalam perbaikan",
-  awaiting_confirmation: "Menunggu konfirmasi",
-  completed: "Selesai",
-  rejected: "Ditolak",
+  submitted: "Awaiting verification",
+  verified: "Verified",
+  scheduled: "Scheduled",
+  in_progress: "Repair in progress",
+  awaiting_confirmation: "Awaiting confirmation",
+  completed: "Completed",
+  rejected: "Rejected",
 };
 export const priorityLabels: Record<string, string> = {
-  low: "Rendah",
-  medium: "Sedang",
-  high: "Tinggi",
-  urgent: "Darurat",
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  urgent: "Urgent",
 };
 export function formatDate(date: string | null) {
   return date
-    ? new Intl.DateTimeFormat("id-ID", {
+    ? new Intl.DateTimeFormat("en-US", {
         day: "numeric",
         month: "short",
         year: "numeric",
         timeZone: "Asia/Jakarta",
       }).format(new Date(date))
-    : "Belum ditentukan";
+    : "To be determined";
 }

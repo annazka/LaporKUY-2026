@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EmailConfirmation } from "@/components/email-confirmation";
 import "./confirmation.css";
 export const metadata: Metadata = {
-  title: "Konfirmasi email",
+  title: "Confirm email",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

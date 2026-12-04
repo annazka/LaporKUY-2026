@@ -2,10 +2,10 @@
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
     <div className="container page empty">
-      <h1>Koneksi sedang terganggu.</h1>
-      <p>Data belum berhasil dimuat. Silakan coba kembali.</p>
+      <h1>Connection interrupted.</h1>
+      <p>Data could not load. Please try again.</p>
       <button className="button" onClick={reset}>
-        Coba lagi
+        Try again
       </button>
     </div>
   );

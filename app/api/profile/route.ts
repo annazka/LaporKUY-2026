@@ -7,7 +7,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (name.length < 2 || name.length > 80)
-      throw Error("Nama harus berisi 2 sampai 80 karakter.");
+      throw Error("Your name must be between 2 and 80 characters.");
     await backend(
       "/auth/v1/user",
       { method: "PUT", body: JSON.stringify({ data: { full_name: name } }) },

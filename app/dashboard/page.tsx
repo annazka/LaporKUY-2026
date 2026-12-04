@@ -56,32 +56,32 @@ export default async function Dashboard() {
       <DashboardNav />
       <div className="dashboard-content">
         <PageTitle
-          eyebrow="DASHBOARD WARGA"
+          eyebrow="RESIDENT DASHBOARD"
           title={`Halo, ${u.name}.`}
-          description="Semua kontribusi dan kabar perbaikanmu, di satu tempat."
+          description="View your contributions and repair updates."
           action={
             <Link className="button" href="/reports/new">
-              Buat laporan <ArrowUpRight size={18} />
+              Submit a report <ArrowUpRight size={18} />
             </Link>
           }
         />
-        {ledger === null && <DataUnavailable message="Saldo poin belum dapat dimuat."/>}
+        {ledger === null && <DataUnavailable message="Point balance unavailable."/>}
         <Stats
           items={[
             {
-              label: "Laporan aktif",
+              label: "Active reports",
               value: mine === null ? "—" : `${active}/10`,
-              note: "Laporan yang masih ditangani",
+              note: "Reports still in progress",
             },
             {
-              label: "Laporan selesai",
+              label: "Completed reports",
               value: mine === null ? "—" : mine.filter((r) => r.status === "completed").length,
-              note: "Perbaikan telah terkonfirmasi",
+              note: "Repairs have been confirmed",
             },
             {
-              label: "Poin kamu",
+              label: "Your points",
               value: balance ?? "—",
-              note: "Poin simulasi dari kontribusimu",
+              note: "Demo points earned from your contributions",
             },
           ]}
         />
@@ -96,27 +96,27 @@ export default async function Dashboard() {
           )}
         </div>
         <div className="section-heading">
-          <h2>Laporan saya</h2>
+          <h2>My reports</h2>
           <Link className="text-button" href="/#laporan">
-            Jelajahi laporan <ArrowUpRight size={17} />
+            Explore reports <ArrowUpRight size={17} />
           </Link>
         </div>
-        {mine === null ? <DataUnavailable message="Laporan kamu belum dapat dimuat."/> : mine.length ? (
+        {mine === null ? <DataUnavailable message="Your reports could not load."/> : mine.length ? (
           <ReportExplorer reports={mine} />
         ) : (
-          <Empty title="Mulai kontribusi pertamamu." />
+          <Empty title="Submit your first report." />
         )}
         <section className="panel dashboard-activity">
           <h2>
-            <Activity size={19} /> Aktivitas terbaru
+            <Activity size={19} /> Recent activity
           </h2>
-          {updates === null ? <DataUnavailable message="Aktivitas terbaru belum dapat dimuat."/> : updates.length ? (
+          {updates === null ? <DataUnavailable message="Recent activity could not load."/> : updates.length ? (
             updates.map((update) => (
               <article className="activity-row" key={update.id}>
                 <div>
                   <Link href={`/reports/${update.report_id}`}>
                     {mine?.find((r) => r.id === update.report_id)?.title ||
-                      "Detail laporan"}
+                      "Report details"}
                   </Link>
                   <p>{update.message}</p>
                   <small>
@@ -126,7 +126,7 @@ export default async function Dashboard() {
               </article>
             ))
           ) : (
-            <p>Belum ada aktivitas. Pembaruan laporanmu akan muncul di sini.</p>
+            <p>No activity yet. Updates to your reports will appear here.</p>
           )}
         </section>
       </div>

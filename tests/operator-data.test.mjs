@@ -26,7 +26,7 @@ test('operational banner prioritizes unresolved high-priority cases and filters 
  }
  const warning=operatorBanner([routine],now);
  assert.equal(warning.kind,'warning');assert.equal(warning.queue,'attention');
- assert.match(warning.title,/1 laporan perlu pembaruan harian dan 1 melewati target/);
+ assert.match(warning.title,/Daily updates needed: 1. Past target date: 1/);
  const submitted=operatorBanner([{status:'submitted',priority:'medium'}],now);
  assert.equal(submitted.kind,'warning');assert.equal(submitted.queue,'submitted');
 });

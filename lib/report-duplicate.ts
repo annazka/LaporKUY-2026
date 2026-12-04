@@ -8,21 +8,21 @@ type Candidate=Pick<Report,'id'|'category'|'status'|'latitude'|'longitude'|'phot
 const comparison=createPhotoComparison();
 const photoPattern=/^[a-f0-9-]+\/[a-f0-9-]+\.(jpg|png|webp)$/;
 async function readPhoto(path:string,token:string,signal:AbortSignal,allowMissing=false){
- if(!photoPattern.test(path))throw new GeminiError('Foto laporan pembanding belum dapat dibaca. Foto Anda tetap tersedia.',502,'COMPARISON_PHOTO_UNAVAILABLE');
+ if(!photoPattern.test(path))throw new GeminiError('The comparison photo could not be read. Your photo is still available.',502,'COMPARISON_PHOTO_UNAVAILABLE');
  const response=await fetch(`${process.env.SUPABASE_URL}/storage/v1/object/authenticated/report-photos/${path}`,{cache:'no-store',headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY!,Authorization:`Bearer ${token}`},signal:AbortSignal.any([signal,AbortSignal.timeout(8000)])});
  if(response.status===404&&allowMissing)return null;
- if(!response.ok)throw new GeminiError('Foto laporan pembanding belum dapat dimuat. Foto Anda tetap tersedia; coba kirim lagi.',502,'COMPARISON_PHOTO_UNAVAILABLE');
+ if(!response.ok)throw new GeminiError('The comparison photo could not load. Your photo is still available. Try submitting again.',502,'COMPARISON_PHOTO_UNAVAILABLE');
  const mimeType=response.headers.get('content-type')?.split(';')[0]||'';
- if(Number(response.headers.get('content-length')||0)>4194304||!['image/jpeg','image/png','image/webp'].includes(mimeType))throw new GeminiError('Format foto pembanding belum dapat dibaca.',422,'INVALID_COMPARISON_IMAGE');
- const reader=response.body?.getReader();if(!reader)throw new GeminiError('Foto pembanding belum dapat dibaca.',502,'COMPARISON_PHOTO_UNAVAILABLE');
+ if(Number(response.headers.get('content-length')||0)>4194304||!['image/jpeg','image/png','image/webp'].includes(mimeType))throw new GeminiError('The comparison photo format could not be read.',422,'INVALID_COMPARISON_IMAGE');
+ const reader=response.body?.getReader();if(!reader)throw new GeminiError('The comparison photo could not be read.',502,'COMPARISON_PHOTO_UNAVAILABLE');
  const chunks:Uint8Array[]=[];let size=0;
- while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>4194304){await reader.cancel();throw new GeminiError('Foto pembanding terlalu besar untuk dianalisis.',422,'INVALID_COMPARISON_IMAGE');}chunks.push(value);}
+ while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>4194304){await reader.cancel();throw new GeminiError('The comparison photo is too large to analyze.',422,'INVALID_COMPARISON_IMAGE');}chunks.push(value);}
  const bytes=Buffer.concat(chunks);
- if(!validImage(bytes,mimeType))throw new GeminiError('Foto pembanding belum dapat dibaca.',422,'INVALID_COMPARISON_IMAGE');
+ if(!validImage(bytes,mimeType))throw new GeminiError('The comparison photo could not be read.',422,'INVALID_COMPARISON_IMAGE');
  return {bytes,mimeType};
 }
 export async function findPhotoDuplicate({userId,category,latitude,longitude,photoPath,signal}:{userId:string;category:string;latitude:number;longitude:number;photoPath:string;signal:AbortSignal}){
- const token=await accessToken();if(!token)throw Error('Silakan masuk terlebih dahulu.');
+ const token=await accessToken();if(!token)throw Error('Please sign in first.');
  // The bounding box only limits I/O. Haversine distance is checked afterward.
  const latSpan=MATCH_RADIUS_METERS/110000,lngSpan=latSpan/Math.cos(latitude*Math.PI/180);
  const query=new URLSearchParams({select:'id,category,status,latitude,longitude,photo_path,created_at',category:`eq.${category}`,status:'not.in.(completed,rejected,awaiting_confirmation)',order:'created_at.asc',limit:'100'});
@@ -33,9 +33,9 @@ export async function findPhotoDuplicate({userId,category,latitude,longitude,pho
  const [photo,...references]=await Promise.all([readPhoto(photoPath,token,signal),...candidates.map(candidate=>readPhoto(candidate.photo_path,token,signal,true))]).catch((error:unknown)=>{
   if(signal.aborted)throw signal.reason;
   if(error instanceof GeminiError)throw error;
-  throw new GeminiError('Foto pembanding belum dapat dimuat. Foto Anda tetap tersedia; coba kirim laporan lagi.',502,'COMPARISON_PHOTO_UNAVAILABLE');
+  throw new GeminiError('The comparison photo could not load. Your photo is still available. Try submitting again.',502,'COMPARISON_PHOTO_UNAVAILABLE');
  });
- if(!photo)throw Error('Foto laporan belum dapat dibaca.');
+ if(!photo)throw Error('The report photo could not be read.');
  const available=references.flatMap((reference,index)=>reference?[{...candidates[index],...reference}]:[]);
  // A missing old photo is not evidence of a duplicate; never upvote by proximity alone.
  if(!available.length)return null;

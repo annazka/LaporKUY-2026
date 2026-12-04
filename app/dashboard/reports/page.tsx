@@ -27,11 +27,11 @@ export default async function MyReports() {
       <DashboardNav />
       <div className="dashboard-content">
         <PageTitle
-          eyebrow="KONTRIBUSI KAMU"
-          title="Laporan saya."
-          description="Cari dan pantau laporan yang kamu kirim atau dukung."
+          eyebrow="YOUR CONTRIBUTIONS"
+          title="My reports."
+          description="Find and track reports you submitted or supported."
         />
-        {reports === null ? <DataUnavailable message="Laporan kamu belum dapat dimuat."/> : <ReportExplorer reports={reports} />}
+        {reports === null ? <DataUnavailable message="Your reports could not load."/> : <ReportExplorer reports={reports} />}
       </div>
     </div>
   );

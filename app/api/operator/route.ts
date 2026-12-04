@@ -10,7 +10,7 @@ export async function POST(request: Request) {
       b.action === "priority" &&
       (typeof b.priority !== "string" || !validPriorities.includes(b.priority))
     ) {
-      throw new Error("Prioritas tidak valid.");
+      throw new Error("Invalid priority.");
     }
     const priority = validPriorities.includes(b.priority)
       ? b.priority
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
           : String((err as { message?: unknown })?.message || "");
       if (b.action === "priority" && /Aksi tidak valid/i.test(msg)) {
         throw new Error(
-          "Aksi pembaruan prioritas belum tersedia di database. Jalankan migrasi 202611090001_operator_priority_update.sql.",
+          "Priority updates are not available in the database. Run migration 202611090001_operator_priority_update.sql.",
         );
       }
       throw err;

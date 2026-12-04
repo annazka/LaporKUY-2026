@@ -1,5 +1,6 @@
 "use client";
 
+import { reportCategoryLabel } from '@/lib/report-categories.mjs';
 import Link from "next/link";
 import {ReportImage} from "./report-image";
 import {
@@ -42,12 +43,12 @@ function ReportSlide({
         <span
           className={`badge ${overdue ? "danger" : r.status === "completed" ? "success" : "neutral"}`}
         >
-          {overdue ? "Terlambat" : statusLabels[r.status] || r.status}
+          {overdue ? "Overdue" : statusLabels[r.status] || r.status}
         </span>
       </div>
       <div className="landing-report-body">
         <span className="small-label">
-          {r.category} · #{r.id.slice(0, 6).toUpperCase()}
+          {reportCategoryLabel(r.category)} · #{r.id.slice(0, 6).toUpperCase()}
         </span>
         <h3>{r.title}</h3>
         <p className="address">
@@ -58,15 +59,15 @@ function ReportSlide({
           <span style={{ width: `${r.progress}%` }} />
         </div>
         <div className="report-meta">
-          <span>{r.progress}% progres</span>
-          <span>{r.support_count + 1} pelapor</span>
+          <span>{r.progress}% progress</span>
+          <span>{r.support_count + 1} reporters</span>
         </div>
         <div className="report-bottom">
           <span>
             <Clock3 size={14} />
             {r.target_date
               ? `Target ${formatDate(r.target_date)}`
-              : "Menunggu estimasi"}
+              : "Awaiting estimate"}
           </span>
           <ArrowUpRight size={18} />
         </div>
@@ -238,7 +239,7 @@ function ReportOrbit({ reports }: { reports: Report[] }) {
       ref={viewport}
       className="report-orbit"
       role="region"
-      aria-label="Karusel 3D laporan warga"
+      aria-label="3D carousel of resident reports"
       aria-roledescription="karusel"
     >
       <div ref={stage} className="report-orbit-stage">
@@ -290,18 +291,18 @@ export function LandingReports({ reports }: { reports: Report[] }) {
         <label className="search">
           <Search size={18} />
           <input
-            aria-label="Cari laporan"
-            placeholder="Cari laporan atau lokasi..."
+            aria-label="Search reports"
+            placeholder="Search reports or locations…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
         <select
-          aria-label="Filter status"
+          aria-label="Status filter"
           value={status}
           onChange={(event) => setStatus(event.target.value)}
         >
-          <option value="all">Semua status</option>
+          <option value="all">All statuses</option>
           {Object.entries(statusLabels).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -311,8 +312,8 @@ export function LandingReports({ reports }: { reports: Report[] }) {
       </div>
       <div className="landing-report-toolbar">
         <p role="status">
-          {filtered.length} laporan
-          {query || status !== "all" ? " ditemukan" : ""}
+          {filtered.length} reports
+          {query || status !== "all" ? " found" : ""}
         </p>
         <div>
           {!reduced && (
@@ -323,7 +324,7 @@ export function LandingReports({ reports }: { reports: Report[] }) {
               onClick={() => setList(!list)}
             >
               {list ? <Rows3 size={15} /> : <LayoutGrid size={15} />}
-              <span>{list ? "Tampilan slider" : "Lihat semua laporan"}</span>
+              <span>{list ? "Carousel view" : "View all reports"}</span>
             </button>
           )}
         </div>
@@ -332,13 +333,13 @@ export function LandingReports({ reports }: { reports: Report[] }) {
         <div className="empty">
           <h3>
             {reports.length
-              ? "Tidak ada laporan yang cocok"
-              : "Mulai perubahan pertama."}
+              ? "No matching reports"
+              : "Be the first to submit a report."}
           </h3>
           <p>
             {reports.length
-              ? "Coba ubah pencarian atau filter status."
-              : "Laporan warga akan tampil di sini setelah dikirim."}
+              ? "Try a different search or status filter."
+              : "Resident reports will appear here after submission."}
           </p>
           {reports.length > 0 && (
             <button
@@ -349,7 +350,7 @@ export function LandingReports({ reports }: { reports: Report[] }) {
                 setStatus("all");
               }}
             >
-              Hapus filter
+              Clear filters
             </button>
           )}
         </div>

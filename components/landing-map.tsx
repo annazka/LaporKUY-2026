@@ -35,33 +35,33 @@ export function LandingMap({reports,failed}:{reports:Report[];failed:boolean}){
    resize=new ResizeObserver(()=>instance?.invalidateSize({animate:false}));resize.observe(canvas.current);
    const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(instance);
    let tileFailed=false;
-   tiles.on('tileerror',()=>{tileFailed=true;if(!disposed){setLoading(false);setError('Peta dasar belum dapat dimuat. Daftar laporan tetap bisa dibuka.');}});
+   tiles.on('tileerror',()=>{tileFailed=true;if(!disposed){setLoading(false);setError('The base map could not load. You can still open the report list.');}});
    tiles.on('load',()=>{if(!disposed){setLoading(false);if(!tileFailed)setError('');}});
    const rows=filtered;
    rows.forEach(r=>{
-    const marker=L.marker([r.latitude,r.longitude],{icon:L.divIcon({className:'report-map-marker',html:'<span aria-hidden="true"></span>',iconSize:[30,30],iconAnchor:[15,15]}),title:r.title,alt:`Laporan: ${r.title}`}).addTo(instance!);
+    const marker=L.marker([r.latitude,r.longitude],{icon:L.divIcon({className:'report-map-marker',html:'<span aria-hidden="true"></span>',iconSize:[30,30],iconAnchor:[15,15]}),title:r.title,alt:`Report: ${r.title}`}).addTo(instance!);
     marker.on('click',()=>setSelected(r.id));
    });
    if(location)L.circleMarker(location,{radius:7,color:'#fff',fillColor:'#555',fillOpacity:1}).addTo(instance);
    const focus=rows.find(r=>r.id===selected);
    if(focus)instance.setView([focus.latitude,focus.longitude],14);
    else if(rows.length)instance.fitBounds(L.latLngBounds(rows.map(r=>[r.latitude,r.longitude] as [number,number])),{padding:[55,55],maxZoom:14});
-  }).catch(()=>{if(!disposed){setLoading(false);setError('Peta belum dapat dibuka. Coba lagi.');}});
+  }).catch(()=>{if(!disposed){setLoading(false);setError('The map could not load. Try again.');}});
   return()=>{disposed=true;resize?.disconnect();instance?.stop();instance?.remove();map.current=null;};
  },[signature,location,attempt]);
  useEffect(()=>{if(chosen)map.current?.panTo([chosen.latitude,chosen.longitude],{animate:!matchMedia('(prefers-reduced-motion: reduce)').matches});},[chosen?.id]);
  useEffect(()=>()=>{request.current++;},[]);
  function nearby(){
   if(location){setFilter('nearby');return;}
-  if(!navigator.geolocation){setError('Browser ini belum mendukung lokasi. Gunakan filter status.');return;}
+  if(!navigator.geolocation){setError('This browser does not support geolocation. Use the status filter.');return;}
   const id=++request.current;setLocating(true);setError('');
-  navigator.geolocation.getCurrentPosition(p=>{if(id!==request.current)return;setLocation([p.coords.latitude,p.coords.longitude]);setFilter('nearby');setLocating(false);},()=>{if(id!==request.current)return;setLocating(false);setError('Lokasi belum dapat diakses. Izinkan lokasi di browser atau gunakan filter status.');},{timeout:10000,maximumAge:60000});
+  navigator.geolocation.getCurrentPosition(p=>{if(id!==request.current)return;setLocation([p.coords.latitude,p.coords.longitude]);setFilter('nearby');setLocating(false);},()=>{if(id!==request.current)return;setLocating(false);setError('Location is unavailable. Allow location access in your browser or use the status filter.');},{timeout:10000,maximumAge:60000});
  }
- return <section id="peta" className="container section landing-map-section" aria-labelledby="map-title"><div className="section-heading"><div><h2 id="map-title">Peta laporan Jakarta</h2></div></div>
- <div className="map-toolbar" role="group" aria-label="Filter peta laporan">{[['all','Semua laporan'],['active','Dalam penanganan'],['completed','Selesai']].map(([value,label])=><button key={value} type="button" aria-pressed={filter===value} onClick={()=>{setFilter(value);setSelected(null);}}>{label}</button>)}<button type="button" aria-pressed={filter==='nearby'} disabled={locating} onClick={nearby}><LocateFixed size={15}/>{locating?'Mencari lokasi…':'Sekitar saya'}</button></div>
- {error&&<p className="map-error" role="status">{error} <button type="button" onClick={()=>setAttempt(n=>n+1)}>Coba lagi</button></p>}
- <div className="landing-map-panel"><div className="map-viewport" aria-busy={loading}><div ref={canvas} className="report-map-canvas" aria-label="Peta lokasi laporan Jakarta"/>{loading&&<p className="map-loading" role="status">Memuat peta…</p>} {chosen&&<article className="map-detail"><button className="map-detail-close" type="button" aria-label="Tutup detail laporan di peta" onClick={()=>setSelected(null)}><X size={18}/></button><ReportImage report={chosen} style={{width:'100%',height:130,objectFit:'cover'}}/><div><small>{statusLabels[chosen.status]||chosen.status}</small><h3>{chosen.title}</h3><p>{chosen.address}</p><progress value={chosen.progress} max={100} aria-label="Progres perbaikan"/><p>{chosen.progress}% progres</p><Link className="text-button" href={`/reports/${chosen.id}`}>Lihat detail laporan <ArrowUpRight size={16}/></Link></div></article>}</div>
- <aside className="map-report-list" aria-label="Daftar laporan pada peta"><div className="map-list-heading"><strong>{filter==='nearby'?'Dalam radius 5 km':'Laporan terbaru'}</strong><span>{filtered.length} laporan</span></div>{failed?<p>Data laporan belum dapat dimuat. Muat ulang halaman.</p>:!filtered.length?<p>Belum ada laporan dengan lokasi yang sesuai filter ini.</p>:filtered.map(r=><button type="button" key={r.id} aria-pressed={selected===r.id} onClick={()=>setSelected(r.id)}><MapPin size={18}/><span><span className="map-report-meta"><small>{statusLabels[r.status]||r.status}</small><time dateTime={r.created_at} title={formatDate(r.created_at)}>{now===null?'…':relativeTime(r.created_at,now)}</time></span><strong>{r.title}</strong><span>{r.address}</span></span><ArrowUpRight size={16}/></button>)}</aside>
+ return <section id="peta" className="container section landing-map-section" aria-labelledby="map-title"><div className="section-heading"><div><h2 id="map-title">Jakarta report map</h2></div></div>
+ <div className="map-toolbar" role="group" aria-label="Report map filters">{[['all','All reports'],['active','In progress'],['completed','Completed']].map(([value,label])=><button key={value} type="button" aria-pressed={filter===value} onClick={()=>{setFilter(value);setSelected(null);}}>{label}</button>)}<button type="button" aria-pressed={filter==='nearby'} disabled={locating} onClick={nearby}><LocateFixed size={15}/>{locating?'Finding your location…':'Near me'}</button></div>
+ {error&&<p className="map-error" role="status">{error} <button type="button" onClick={()=>setAttempt(n=>n+1)}>Try again</button></p>}
+ <div className="landing-map-panel"><div className="map-viewport" aria-busy={loading}><div ref={canvas} className="report-map-canvas" aria-label="Map of report locations in Jakarta"/>{loading&&<p className="map-loading" role="status">Loading map…</p>} {chosen&&<article className="map-detail"><button className="map-detail-close" type="button" aria-label="Close map report details" onClick={()=>setSelected(null)}><X size={18}/></button><ReportImage report={chosen} style={{width:'100%',height:130,objectFit:'cover'}}/><div><small>{statusLabels[chosen.status]||chosen.status}</small><h3>{chosen.title}</h3><p>{chosen.address}</p><progress value={chosen.progress} max={100} aria-label="Repair progress"/><p>{chosen.progress}% progress</p><Link className="text-button" href={`/reports/${chosen.id}`}>View report details <ArrowUpRight size={16}/></Link></div></article>}</div>
+ <aside className="map-report-list" aria-label="Reports on the map"><div className="map-list-heading"><strong>{filter==='nearby'?'Within 5 km':'Latest reports'}</strong><span>{filtered.length} reports</span></div>{failed?<p>Report data could not load. Reload the page.</p>:!filtered.length?<p>No report locations match this filter.</p>:filtered.map(r=><button type="button" key={r.id} aria-pressed={selected===r.id} onClick={()=>setSelected(r.id)}><MapPin size={18}/><span><span className="map-report-meta"><small>{statusLabels[r.status]||r.status}</small><time dateTime={r.created_at} title={formatDate(r.created_at)}>{now===null?'…':relativeTime(r.created_at,now)}</time></span><strong>{r.title}</strong><span>{r.address}</span></span><ArrowUpRight size={16}/></button>)}</aside>
 
- </div><p className="section-footnote">Hanya laporan dengan koordinat valid yang ditampilkan. Lokasi perangkat digunakan saat kamu memilih “Sekitar saya” dan tidak disimpan.</p></section>;
+ </div><p className="section-footnote">The map shows reports with valid coordinates. We only use your location when you select “Near me” and never store it.</p></section>;
 }

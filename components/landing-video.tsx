@@ -237,12 +237,12 @@ export function LandingVideo() {
         aria-pressed={paused}
       >
         {failed
-          ? "Video tidak tersedia"
+          ? "Video unavailable"
           : !ready
-            ? "Menyiapkan latar…"
+            ? "Loading background…"
             : paused || blocked
-              ? "Putar video"
-              : "Jeda video"}
+              ? "Play video"
+              : "Pause video"}
       </button>
     </>
   );

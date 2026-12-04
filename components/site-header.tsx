@@ -13,9 +13,9 @@ import {
 } from "lucide-react";
 
 const sections = [
-  { id: "tentang-kita", label: "Tentang kita", icon: UsersRound },
-  { id: "cara-kerja", label: "Cara kerja", icon: Route },
-  { id: "laporan", label: "Laporan", icon: Construction },
+  { id: "tentang-kita", label: "About us", icon: UsersRound },
+  { id: "cara-kerja", label: "How it works", icon: Route },
+  { id: "laporan", label: "Reports", icon: Construction },
   { id: "voucher", label: "Voucher", icon: Ticket },
   { id: "faq", label: "FAQ", icon: CircleHelp },
 ];
@@ -73,7 +73,7 @@ export function SiteHeader({
       <div className="nav-wrap">
         {brand}
         {landing ? (
-          <nav id="landing-navigation" aria-label="Informasi LaporKUY!">
+          <nav id="landing-navigation" aria-label="LaporKUY! information">
             {sections.map(({ id, label, icon: Icon }) => (
               <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
                 <Icon size={15} />
@@ -96,7 +96,7 @@ export function SiteHeader({
           <button
             className="landing-menu-toggle"
             type="button"
-            aria-label={open ? "Tutup menu" : "Buka menu"}
+            aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="landing-navigation"
             onClick={() => setOpen(!open)}

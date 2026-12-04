@@ -22,9 +22,9 @@ export async function POST(request: Request) {
     const lat = Number(b.latitude),
       lng = Number(b.longitude);
     if (!validCoordinates(lat, lng))
-      throw new Error("Lokasi harus berada di wilayah Jakarta daratan.");
+      throw new Error("The location must be within mainland Jakarta.");
     if (!String(b.photo_path || "").startsWith(user.id + "/"))
-      throw new Error("Unggah foto bukti terlebih dahulu.");
+      throw new Error("Upload an evidence photo first.");
     const draft = verifyReportReceipt(b.report_receipt,user.id,b.photo_path);
     const match=await findPhotoDuplicate({userId:user.id,category:draft.category,latitude:lat,longitude:lng,photoPath:b.photo_path,signal});
     const data = await rpc("submit_report_ai", {
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     return NextResponse.json(data);
   } catch (e) {
     if(e instanceof GeminiError)return NextResponse.json({error:e.message,code:e.code,retryAfter:e.retryAfter},{status:e.status,headers:{'Cache-Control':'no-store',...(e.retryAfter?{'Retry-After':String(e.retryAfter)}:{})}});
-    if(signal.aborted)return NextResponse.json({error:'Pemeriksaan foto melewati batas waktu atau dibatalkan. Foto tetap tersedia; coba kirim lagi.'},{status:signal.reason?.name==='TimeoutError'?504:499});
+    if(signal.aborted)return NextResponse.json({error:'Photo review timed out or was cancelled. Your photo is still available. Try submitting again.'},{status:signal.reason?.name==='TimeoutError'?504:499});
     return failure(e);
   }
 }

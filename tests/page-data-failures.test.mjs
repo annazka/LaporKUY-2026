@@ -6,6 +6,8 @@ import ts from 'typescript';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import * as reportPhotos from '../lib/report-photo.mjs';
+import * as reportCategories from '../lib/report-categories.mjs';
+import * as reportUpdates from '../lib/report-update.mjs';
 
 const report={id:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',title:'jalan rusak',status:'scheduled',progress:0,category:'Jalan berlubang',created_at:'2026-11-01',support_count:0};
 async function renderPage(file,failures=[],empty=false,options={}){
@@ -23,6 +25,8 @@ async function renderPage(file,failures=[],empty=false,options={}){
   '@/lib/types':{formatDate:()=>'',statusLabels:{}},
   '@/lib/rules.mjs':{isOverdue:()=>false},
   '@/lib/report-photo.mjs':reportPhotos,
+  '@/lib/report-categories.mjs':reportCategories,
+  '@/lib/report-update.mjs':reportUpdates,
   '@/components/data-unavailable':{DataUnavailable:({message})=>React.createElement('div',{role:'alert'},message)},
   '@/components/ui':{PageTitle:()=>null,Stats:({items})=>React.createElement('div',null,items.map(i=>`${i.label}:${i.value}`).join('|')),Empty:({title})=>React.createElement('div',null,title),Status:()=>null,DailyFlag:()=>null,DetailFacts:()=>null},
   '@/components/widgets':{ReportExplorer:({reports})=>React.createElement('div',null,`reports:${reports.length}`)},
@@ -39,19 +43,19 @@ async function renderPage(file,failures=[],empty=false,options={}){
  const element=await exports.default({params:Promise.resolve({id:report.id}),searchParams:Promise.resolve({})});
  return {html:renderToStaticMarkup(element),requests};
 }
-test('saldo gagal tidak menghilangkan laporan atau menampilkan nol',async()=>{const {html}=await renderPage('app/dashboard/page.tsx',['point_ledger']);assert.match(html,/Poin kamu:—/);assert.match(html,/reports:1/);});
-test('kontribusi gagal tidak dianggap laporan kosong dan tidak memuat data turunannya',async()=>{const {html,requests}=await renderPage('app/dashboard/page.tsx',['submissions']);assert.match(html,/Laporan aktif:—/);assert.match(html,/Poin kamu:25/);assert.doesNotMatch(html,/Mulai kontribusi/);assert.equal(requests.some(p=>p.includes('report_updates')),false);});
-test('riwayat gagal tetap menampilkan laporan dan saldo',async()=>{const {html}=await renderPage('app/dashboard/page.tsx',['report_updates']);assert.match(html,/Aktivitas terbaru belum dapat dimuat/);assert.match(html,/reports:1/);assert.match(html,/Poin kamu:25/);});
-test('daftar laporan membedakan kegagalan dari kosong',async()=>{assert.match((await renderPage('app/dashboard/reports/page.tsx',['reports?'])).html,/Laporan kamu belum dapat dimuat/);assert.match((await renderPage('app/dashboard/reports/page.tsx',[],true)).html,/reports:0/);});
-test('detail gagal dimuat tidak disamakan dengan laporan tidak ditemukan',async()=>{assert.match((await renderPage('app/reports/[id]/page.tsx',['reports?'])).html,/Detail laporan belum dapat dimuat/);await assert.rejects(renderPage('app/reports/[id]/page.tsx',[],true),/not-found/);});
-test('riwayat dan kepemilikan gagal tetap menampilkan detail tanpa tindakan pelapor',async()=>{const {html}=await renderPage('app/reports/[id]/page.tsx',['report_updates','submissions']);assert.match(html,/jalan rusak/);assert.match(html,/Riwayat progres belum dapat dimuat/);assert.match(html,/Data kontribusi kamu belum dapat dimuat/);assert.doesNotMatch(html,/Menemukan kerusakan yang sama|confirm-action/);});
+test('saldo gagal tidak menghilangkan laporan atau menampilkan nol',async()=>{const {html}=await renderPage('app/dashboard/page.tsx',['point_ledger']);assert.match(html,/Your points:—/);assert.match(html,/reports:1/);});
+test('kontribusi gagal tidak dianggap laporan kosong dan tidak memuat data turunannya',async()=>{const {html,requests}=await renderPage('app/dashboard/page.tsx',['submissions']);assert.match(html,/Active reports:—/);assert.match(html,/Your points:25/);assert.doesNotMatch(html,/Submit your first report/);assert.equal(requests.some(p=>p.includes('report_updates')),false);});
+test('riwayat gagal tetap menampilkan laporan dan saldo',async()=>{const {html}=await renderPage('app/dashboard/page.tsx',['report_updates']);assert.match(html,/Recent activity could not load/);assert.match(html,/reports:1/);assert.match(html,/Your points:25/);});
+test('daftar laporan membedakan kegagalan dari kosong',async()=>{assert.match((await renderPage('app/dashboard/reports/page.tsx',['reports?'])).html,/Your reports could not load/);assert.match((await renderPage('app/dashboard/reports/page.tsx',[],true)).html,/reports:0/);});
+test('detail gagal dimuat tidak disamakan dengan laporan tidak ditemukan',async()=>{assert.match((await renderPage('app/reports/[id]/page.tsx',['reports?'])).html,/Report details could not load/);await assert.rejects(renderPage('app/reports/[id]/page.tsx',[],true),/not-found/);});
+test('riwayat dan kepemilikan gagal tetap menampilkan detail tanpa tindakan pelapor',async()=>{const {html}=await renderPage('app/reports/[id]/page.tsx',['report_updates','submissions']);assert.match(html,/jalan rusak/);assert.match(html,/Progress history could not load/);assert.match(html,/Your contribution information could not load/);assert.doesNotMatch(html,/Found the same damage|confirm-action/);});
 
 for(const status of ['submitted','awaiting_confirmation','completed']) {
  test(`foto detail publik memakai preview bersama untuk status ${status}`,async()=>{
   const {html,requests}=await renderPage('app/reports/[id]/page.tsx',[],false,{anonymous:true,status,updates:[{id:'update-a',kind:'progress',message:'pekerjaan berlangsung',created_at:'2026-11-01',photo_path:'operator/private.jpg',progress:20}]});
   assert.ok(html.includes(reportPhotos.reportPhotoUrl({...report,status})));
-  assert.match(html,new RegExp(status==='submitted'?'FOTO LAPORAN AWAL':'FOTO HASIL PERBAIKAN'));
-  assert.doesNotMatch(html,/Masuk untuk melihat foto bukti|operator%2Fprivate|class="update-photo"/);
+  assert.match(html,new RegExp(status==='submitted'?'ORIGINAL REPORT PHOTO':'REPAIR PHOTO'));
+  assert.doesNotMatch(html,/Sign in to view evidence photos|operator%2Fprivate|class="update-photo"/);
   assert.equal(requests.some(path=>path.includes('/submissions?')),false);
  });
 }

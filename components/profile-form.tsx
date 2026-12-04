@@ -23,7 +23,7 @@ export function ProfileForm({ name }: { name: string }) {
       const data = await response.json();
       if (!response.ok) throw Error(data.error);
       setError(false);
-      setMessage("Profil berhasil diperbarui.");
+      setMessage("Profile updated.");
       router.refresh();
     } catch (e) {
       setError(true);
@@ -36,7 +36,7 @@ export function ProfileForm({ name }: { name: string }) {
   return (
     <form className="form-stack" onSubmit={submit}>
       <label>
-        Nama lengkap
+        Full name
         <input
           name="name"
           defaultValue={name}
@@ -47,7 +47,7 @@ export function ProfileForm({ name }: { name: string }) {
         />
       </label>
       <button className="button" disabled={busy}>
-        {busy ? "Menyimpan..." : "Simpan profil"}
+        {busy ? "Saving…" : "Save profile"}
       </button>
       {message && <p role={error ? "alert" : "status"}>{message}</p>}
     </form>

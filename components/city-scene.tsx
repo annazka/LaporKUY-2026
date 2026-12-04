@@ -11,7 +11,7 @@ export function CityScene() {
   return (
     <div
       className="city-scene"
-      aria-label="Ilustrasi Jakarta malam dengan contoh pelacakan laporan"
+      aria-label="Jakarta at night, with an example of report tracking"
     >
       <div className="scene-ambience" aria-hidden="true">
         <div className="scene-orbit orbit-one" />
@@ -19,7 +19,7 @@ export function CityScene() {
         <div className="scene-moon" />
       </div>
       <div className="scene-caption">
-        <span className="live-dot" /> JAKARTA, KOTA YANG KITA JAGA{" "}
+        <span className="live-dot" /> JAKARTA, THE CITY WE CARE FOR{" "}
         <span>06°12′ S · 106°50′ E</span>
       </div>
       <div className="skyline" aria-hidden="true">
@@ -49,10 +49,10 @@ export function CityScene() {
           <MapPin size={20} />
         </div>
         <div>
-          <span>LAPORAN WARGA</span>
-          <strong>Jalan berlubang</strong>
+          <span>RESIDENT REPORT</span>
+          <strong>Pothole</strong>
           <small>
-            <i /> Bukti diterima operator
+            <i /> Evidence received by operator
           </small>
         </div>
         <ArrowUpRight size={17} />
@@ -60,8 +60,8 @@ export function CityScene() {
       <div className="scene-card scene-ai">
         <ScanLine size={18} />
         <div>
-          <strong>Analisis foto dengan AI</strong>
-          <small>Rekomendasi untuk operator</small>
+          <strong>AI photo analysis</strong>
+          <small>Recommendation for operators</small>
         </div>
         <span className="signal-bars">
           <i />
@@ -75,8 +75,8 @@ export function CityScene() {
           <Check size={20} />
         </div>
         <div>
-          <span>PERBAIKAN TERVERIFIKASI</span>
-          <strong>Lebih aman dilewati.</strong>
+          <span>REPAIR VERIFIED</span>
+          <strong>Safer to travel.</strong>
         </div>
       </div>
       <div className="scene-pin pin-a" aria-hidden="true">
@@ -87,9 +87,9 @@ export function CityScene() {
       </div>
       <div className="scene-bottom">
         <span>
-          <span className="live-dot" /> Visualisasi alur laporan
+          <span className="live-dot" /> Illustrated reporting workflow
         </span>
-        <span>ILUSTRASI, BUKAN PETA AKTUAL</span>
+        <span>ILLUSTRATIVE MAP</span>
       </div>
     </div>
   );

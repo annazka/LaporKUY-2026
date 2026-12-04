@@ -1,3 +1,4 @@
+import { reportCategoryLabel } from '@/lib/report-categories.mjs';
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -40,9 +41,9 @@ export async function Header() {
       actions={
         u ? (
           <>
-            <Link className="nav-point-balance" href="/profile/vouchers" aria-label={balance === null ? "Saldo poin belum dapat dimuat. Buka voucher" : `${balance.toLocaleString("id-ID")} poin. Buka voucher`} title="Poin simulasi">
+            <Link className="nav-point-balance" href="/profile/vouchers" aria-label={balance === null ? "Point balance unavailable. Open vouchers" : `${balance.toLocaleString("en-US")} points. Open vouchers`} title="Demo points">
               <Coins size={17} aria-hidden="true" />
-              <span>{balance === null ? "Poin —" : `${balance.toLocaleString("id-ID")} poin`}</span>
+              <span>{balance === null ? "Points —" : `${balance.toLocaleString("en-US")} points`}</span>
             </Link>
             <Link className="profile-pill" href="/profile">
               <span>{u.name.slice(0, 1).toUpperCase()}</span>
@@ -52,9 +53,9 @@ export async function Header() {
           </>
         ) : (
           <>
-            <AuthLink className="login-link">Masuk</AuthLink>
+            <AuthLink className="login-link">Sign in</AuthLink>
             <AuthLink mode="register" className="button small">
-              Gabung sekarang <ArrowUpRight size={16} />
+              Join now <ArrowUpRight size={16} />
             </AuthLink>
           </>
         )
@@ -68,8 +69,8 @@ export function Footer() {
   return (
     <footer>
       <Brand />
-      <p>Pelaporan jalan rusak di Jakarta.</p>
-      <span>Prototipe MIA 2026 · Jakarta</span>
+      <p>Report road damage in Jakarta.</p>
+      <span>MIA 2026 prototype · Jakarta</span>
     </footer>
   );
 }
@@ -109,7 +110,7 @@ export function Status({ report }: { report: Report }) {
     <span
       className={`badge ${overdue ? "danger" : report.status === "completed" ? "success" : report.status === "submitted" ? "neutral" : "info"}`}
     >
-      {overdue ? "Terlambat" : statusLabels[report.status]}
+      {overdue ? "Overdue" : statusLabels[report.status]}
     </span>
   );
 }
@@ -123,7 +124,7 @@ export function ReportCard({ report: r }: { report: Report }) {
         <Status report={r} />
       </div>
       <span className="small-label">
-        {r.category} · #{r.id.slice(0, 6).toUpperCase()}
+        {reportCategoryLabel(r.category)} · #{r.id.slice(0, 6).toUpperCase()}
       </span>
       <h3>{r.title}</h3>
       <p className="address">
@@ -134,15 +135,15 @@ export function ReportCard({ report: r }: { report: Report }) {
         <span style={{ width: `${r.progress}%` }} />
       </div>
       <div className="report-meta">
-        <span>{r.progress}% progres</span>
-        <span>{r.support_count + 1} pelapor</span>
+        <span>{r.progress}% progresss</span>
+        <span>{r.support_count + 1} reporters</span>
       </div>
       <div className="report-bottom">
         <span>
           <Clock3 size={14} />
           {r.target_date
             ? `Target ${formatDate(r.target_date)}`
-            : "Menunggu estimasi"}
+            : "Awaiting estimate"}
         </span>
         <ArrowUpRight size={18} />
       </div>
@@ -150,8 +151,8 @@ export function ReportCard({ report: r }: { report: Report }) {
   );
 }
 export function Empty({
-  title = "Belum ada laporan",
-  text = "Jadilah warga pertama yang melaporkan kerusakan di sekitarmu.",
+  title = "No reports yet",
+  text = "Be the first to report damage in your area.",
   action = true,
 }: {
   title?: string;
@@ -167,7 +168,7 @@ export function Empty({
       <p>{text}</p>
       {action && (
         <Link className="button" href="/reports/new">
-          Buat laporan <ArrowRight size={17} />
+          Submit a report <ArrowRight size={17} />
         </Link>
       )}
     </div>
@@ -193,36 +194,36 @@ export function Stats({
 }
 export function DailyFlag({ report }: { report: Report }) {
   return missingDailyUpdate(report) ? (
-    <span className="badge warning">Belum ada pembaruan hari ini</span>
+    <span className="badge warning">No update today</span>
   ) : null;
 }
 export function DetailFacts({ report: r }: { report: Report }) {
   return (
     <div className="facts">
       <div>
-        <span>Prioritas penanganan</span>
+        <span>Repair priority</span>
         <b>{priorityLabels[r.priority]}</b>
       </div>
       <div>
-        <span>Mulai perbaikan</span>
+        <span>Repair start</span>
         <b>{formatDate(r.start_date)}</b>
       </div>
       <div>
-        <span>Target selesai</span>
+        <span>Target completion</span>
         <b>{formatDate(r.target_date)}</b>
       </div>
       <div>
-        <span>Jumlah laporan warga</span>
+        <span>Resident reports</span>
         <b>
-          {r.support_count + 1} pelapor · {r.support_count} upvote
+          {r.support_count + 1} reporters · {r.support_count} upvote
         </b>
       </div>
       <div>
-        <span>Terakhir diperbarui</span>
+        <span>Last updated</span>
         <b>
           {r.last_update_at
             ? formatDate(r.last_update_at)
-            : "Belum ada pembaruan"}
+            : "No updates yet"}
         </b>
       </div>
     </div>

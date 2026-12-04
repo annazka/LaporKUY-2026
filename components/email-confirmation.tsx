@@ -25,13 +25,13 @@ async function verify(body: unknown) {
   const result = await response.json();
   if (!response.ok || !result.confirmed)
     throw new Error(
-      result.error || "Konfirmasi belum berhasil. Silakan coba kembali.",
+      result.error || "Confirmation failed. Please try again.",
     );
 }
 export function EmailConfirmation() {
  const [recovery,setRecovery]=useState<boolean|null>(null);
  useEffect(()=>{const read=()=>{const hash=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search);setRecovery(location.pathname==='/auth/reset'||(hash.get('type')||query.get('type'))==='recovery');};read();window.addEventListener('hashchange',read);window.addEventListener('popstate',read);return()=>{window.removeEventListener('hashchange',read);window.removeEventListener('popstate',read);};},[]);
- if(recovery===null)return <section className="account-recovery" role="status">Memeriksa tautan…</section>;
+ if(recovery===null)return <section className="account-recovery" role="status">Checking link…</section>;
  return recovery?<PasswordRecovery/>:<SignupConfirmation/>;
 }
 function SignupConfirmation() {
@@ -56,7 +56,7 @@ function SignupConfirmation() {
       } else if (input.kind === "invalid") {
         setState("error");
         setMessage(
-          "Tautan konfirmasi tidak valid atau sudah kedaluwarsa. Jika email sudah dikonfirmasi, kamu bisa langsung masuk.",
+          "The confirmation link is invalid or expired. If your email is already confirmed, you can sign in.",
         );
       } else setState("empty");
     }
@@ -85,7 +85,7 @@ function SignupConfirmation() {
         aria-busy={state === "loading"}
       >
         <div className="confirmation-label">
-          <span /> VERIFIKASI AKUN LAPORKUY
+          <span /> VERIFY YOUR LaporKUY! ACCOUNT
         </div>
         <div
           className={`confirmation-symbol ${success ? "confirmed" : error ? "failed" : ""}`}
@@ -102,39 +102,39 @@ function SignupConfirmation() {
         </div>
         <h1>
           {state === "loading"
-            ? "Memeriksa konfirmasi email."
+            ? "Checking email confirmation."
             : success
-              ? "Email terkonfirmasi."
+              ? "Email confirmed."
               : error
-                ? "Konfirmasi belum berhasil."
-                : "Konfirmasi email kamu."}
+                ? "Confirmation failed."
+                : "Confirm your email."}
         </h1>
         <p>
           {state === "loading"
-            ? "Tunggu sebentar, kami sedang memeriksa status emailmu."
+            ? "Please wait while we check your email status."
             : success
-              ? "Akunmu siap digunakan. Terima kasih sudah ikut menjaga Jakarta. Masuk untuk mulai mengirim laporan dan memantau perbaikannya."
+              ? "Your account is ready. Thanks for helping care for Jakarta. Sign in to submit reports and track repairs."
               : error
                 ? message
-                : "Buka tautan konfirmasi yang kami kirim saat kamu mendaftar. Setelah verifikasi berhasil, kamu bisa masuk ke akun LaporKUY!"}
+                : "Open the confirmation link we sent when you signed up. Once verified, you can sign in to LaporKUY!"}
         </p>
         {state !== "loading" && (
           <AuthLink className="button full">
-            {success ? "Masuk ke LaporKUY!" : "Coba masuk ke akun"}
+            {success ? "Sign in to LaporKUY!" : "Try signing in"}
             <ArrowUpRight size={17} />
           </AuthLink>
         )}
         {state !== "loading" && (
           <Link href="/" className="confirmation-back">
             <ArrowLeft size={14} />
-            Kembali ke beranda
+            Back to home
           </Link>
         )}
         <div className="confirmation-footer">
-          <ShieldCheck size={14} /> Identitasmu tetap terlindungi.
+          <ShieldCheck size={14} /> Your identity stays private.
         </div>
       </section>
-      <span className="confirmation-bottom">SUARA WARGA. AKSI NYATA.</span>
+      <span className="confirmation-bottom">RESIDENT VOICES. REAL ACTION.</span>
     </div>
   );
 }

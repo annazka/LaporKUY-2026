@@ -9,28 +9,28 @@ export default async function Profile() {
       <DashboardNav />
       <div className="dashboard-content">
         <PageTitle
-          eyebrow="AKUN SAYA"
-          title="Profil kamu."
-          description="Kelola identitas yang digunakan untuk kontribusimu."
+          eyebrow="MY ACCOUNT"
+          title="Your profile."
+          description="Manage the profile linked to your contributions."
         />
         <div className="profile-grid">
           <section className="panel">
-            <h2>Informasi akun</h2>
+            <h2>Account information</h2>
             <dl>
               <dt>Email</dt>
               <dd>{user.email}</dd>
-              <dt>Peran</dt>
-              <dd>{user.role === "operator" ? "Operator" : "Warga"}</dd>
-              <dt>Status email</dt>
+              <dt>Role</dt>
+              <dd>{user.role === "operator" ? "Operator" : "Resident"}</dd>
+              <dt>Email status</dt>
               <dd>
                 {user.emailConfirmed
-                  ? "Email terkonfirmasi"
-                  : "Email belum terkonfirmasi"}
+                  ? "Email confirmed"
+                  : "Email unconfirmed"}
               </dd>
             </dl>
           </section>
           <section className="panel">
-            <h2>Nama tampilan</h2>
+            <h2>Display name</h2>
             <ProfileForm name={user.name} />
           </section>
         </div>

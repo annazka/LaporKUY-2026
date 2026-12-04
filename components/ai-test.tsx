@@ -6,7 +6,7 @@ export function AiTest() {
   return (
     <div className="panel form-stack" style={{ maxWidth: 700 }}>
       <label>
-        Foto pengujian
+        Test photo
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"

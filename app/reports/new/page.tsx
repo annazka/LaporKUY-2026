@@ -9,9 +9,9 @@ export default async function NewReport() {
       <DashboardNav />
       <div className="dashboard-content">
         <PageTitle
-          eyebrow="BUAT LAPORAN"
-          title="Ada yang perlu diperbaiki?"
-          description="Kirim bukti dan lokasi. Kami bantu meneruskannya ke operator."
+          eyebrow="SUBMIT A REPORT"
+          title="Found something that needs repair?"
+          description="Send evidence and the location. We’ll pass it to an operator."
         />
         <ReportForm />
       </div>

@@ -13,14 +13,14 @@ export async function POST(request: Request) {
     signal.throwIfAborted();
     if (Number(request.headers.get("content-length") || 0) > 4300000)
       return NextResponse.json(
-        { error: "Foto maksimal 4 MB." },
+        { error: "Photos must be 4 MB or smaller." },
         { status: 413 },
       );
     const form = await request.formData();
     const file = form.get("file");
     if (!(file instanceof File))
       return NextResponse.json(
-        { error: "Pilih foto untuk dianalisis." },
+        { error: "Choose a photo to analyze." },
         { status: 400 },
       );
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -50,26 +50,26 @@ export async function POST(request: Request) {
         {
           error:
             signal.reason?.name === "TimeoutError"
-              ? "Analisis melewati batas waktu. Foto tetap tersedia; silakan coba lagi."
-              : "Analisis dibatalkan.",
+              ? "Analysis timed out. Your photo is still available. Please try again."
+              : "Analysis cancelled.",
           code:
             signal.reason?.name === "TimeoutError" ? "TIMEOUT" : "CANCELLED",
         },
         { status: signal.reason?.name === "TimeoutError" ? 504 : 499 },
       );
-    if (e instanceof Error && e.message === "Silakan masuk terlebih dahulu.")
+    if (e instanceof Error && e.message === "Please sign in first.")
       return NextResponse.json(
         {
           error:
-            "Sesi masuk berakhir. Silakan masuk kembali sebelum mencoba analisis.",
+            "Your session expired. Sign in again before retrying the analysis.",
           code: "AUTH_REQUIRED",
         },
         { status: 401 },
       );
-    if (e instanceof Error && e.message === "Asal permintaan tidak valid.")
+    if (e instanceof Error && e.message === "Invalid request origin.")
       return NextResponse.json(
         {
-          error: "Permintaan tidak valid. Muat ulang halaman lalu coba lagi.",
+          error: "Invalid request. Reload the page and try again.",
           code: "INVALID_ORIGIN",
         },
         { status: 403 },
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Analisis belum berhasil. Foto tetap tersedia; silakan coba lagi.",
+          "The analysis failed. Your photo is still available. Please try again.",
         code: "ANALYSIS_FAILED",
       },
       { status: 400 },

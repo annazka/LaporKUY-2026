@@ -6,9 +6,9 @@ export default async function AiTestPage() {
   return (
     <div className="container page">
       <PageTitle
-        eyebrow="PENGUJIAN GEMINI"
-        title="Coba analisis foto kerusakan."
-        description="Pilih foto jalan berlubang atau foto pembanding untuk memeriksa hasil Gemini."
+        eyebrow="GEMINI TEST"
+        title="Test damage photo analysis."
+        description="Select a photo of a pothole or a comparison photo to review Gemini’s results."
       />
       <AiTest />
     </div>

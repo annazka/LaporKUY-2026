@@ -9,6 +9,6 @@ function ImageContent({report,source,width,height,style,loading='lazy'}:Props&{s
  const [failed,setFailed]=useState(false);
  const image=useRef<HTMLImageElement>(null);
  useEffect(()=>{if(image.current?.complete&&image.current.naturalWidth===0)setFailed(true);},[source]);
- if(failed)return <div className="report-photo-unavailable" style={style}><CameraOff size={26} aria-hidden="true"/><span>{usesRepairPhoto(report.status)?'Foto hasil perbaikan belum tersedia':'Foto belum tersedia'}</span></div>;
+ if(failed)return <div className="report-photo-unavailable" style={style}><CameraOff size={26} aria-hidden="true"/><span>{usesRepairPhoto(report.status)?'Repair photo unavailable':'Photo unavailable'}</span></div>;
  return <img ref={image} src={source} alt={reportPhotoAlt(report)} width={width} height={height} style={style} loading={loading} decoding="async" onError={()=>setFailed(true)}/>;
 }

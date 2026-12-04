@@ -1,6 +1,6 @@
 # Email konfirmasi pendaftaran
 
-Subject: `Konfirmasi email kamu — LaporKUY!`
+Subject: `Confirm your email — LaporKUY!`
 
 Template baru: [confirmation.html](confirmation.html). Palet monokrom mengikuti website; logo PNG memakai alamat publik produksi dan penulisan merek LaporKUY!. CSS utama inline dan layout tabel agar dapat dibaca di klien email; nama merek tetap terbaca saat gambar diblokir. Warna mungkin disesuaikan oleh pengaturan klien email.
 
@@ -24,7 +24,7 @@ Template baru disiapkan di repositori pada 28 Oktober 2026. Belum diterapkan ke 
 
 ## Email reset kata sandi
 
-- Subject: `Atur ulang kata sandi — LaporKUY!`
+- Subject: `Reset your password — LaporKUY!`
 - Body: seluruh isi [recovery.html](recovery.html). Pasang pada **Authentication → Emails → Reset Password**, bukan Confirm sign up.
 - Tambahkan `https://laporkuy.online/auth/reset` di **Authentication → URL Configuration → Redirect URLs**. Pertahankan URL konfirmasi pendaftaran yang sudah ada.
 - Tombol memakai `https://laporkuy.online/auth/reset?token_hash={{ .TokenHash }}&type=recovery`. Token baru diverifikasi oleh server setelah halaman reset dibuka; reset tidak melalui pemeriksaan signup.

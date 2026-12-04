@@ -1,4 +1,6 @@
 "use client";
+import { reportCategoryLabel } from '@/lib/report-categories.mjs';
+
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, LoaderCircle, RotateCcw } from "lucide-react";
 import {
@@ -7,6 +9,13 @@ import {
   sendPhotoForAnalysis,
   validatePhoto,
 } from "@/lib/photo-analysis-client.mjs";
+
+const severityLabels: Record<string, string> = {
+  ringan: "Minor",
+  sedang: "Moderate",
+  berat: "Severe",
+  tidak_dapat_dinilai: "Unable to assess",
+};
 
 export type Analysis = {
   report_token?: string | null;
@@ -88,7 +97,7 @@ export function PhotoAnalysis({ file, onResult, onBusyChange }: { file: File | n
           error:
             error instanceof AnalysisRequestError
               ? error.message
-              : "Analisis belum berhasil. Foto tetap tersedia; silakan coba lagi.",
+              : "The analysis failed. Your photo is still available. Please try again.",
           retryAt: Date.now() + retryAfter * 1000,
         });
       } finally {
@@ -126,29 +135,29 @@ export function PhotoAnalysis({ file, onResult, onBusyChange }: { file: File | n
   return (
     <section
       className="photo-analysis form-stack"
-      aria-label="Pratinjau dan analisis foto"
+      aria-label="Photo preview and analysis"
       aria-busy={busy}
     >
       {preview?.file === file && (
         <figure className="photo-preview">
           <img
             src={preview.url}
-            alt="Pratinjau foto yang dipilih untuk laporan"
+            alt="Preview of the selected report photo"
           />
           <figcaption>{file.name}</figcaption>
         </figure>
       )}
       <div className="analysis-heading">
         <Sparkles size={17} />
-        <strong>Analisis otomatis</strong>
+        <strong>Automatic analysis</strong>
       </div>
       {busy && (
         <div className="analysis-progress" role="status" aria-live="polite">
           <LoaderCircle size={18} className="analysis-spinner" />
           <span>
             {active.stage === "uploading"
-              ? "Mengunggah gambar…"
-              : "Menganalisis gambar…"}
+              ? "Uploading image…"
+              : "Analyzing image…"}
           </span>
         </div>
       )}
@@ -167,7 +176,7 @@ export function PhotoAnalysis({ file, onResult, onBusyChange }: { file: File | n
               }}
             >
               <RotateCcw size={16} />
-              {retryWait > 0 ? `Coba Lagi (${retryWait} dtk)` : "Coba Lagi"}
+              {retryWait > 0 ? `Try again (${retryWait} dtk)` : "Try again"}
             </button>
           )}
         </div>
@@ -177,31 +186,31 @@ export function PhotoAnalysis({ file, onResult, onBusyChange }: { file: File | n
           <div>
             <strong>
               {result.relevant
-                ? "Kerusakan terdeteksi"
-                : "Foto belum sesuai sebagai bukti kerusakan"}
+                ? "Damage detected"
+                : "This photo does not show usable evidence of damage"}
             </strong>
             <p style={{ marginTop: 10 }}>{result.summary}</p>
             <div className="facts">
               <div>
-                <span>Jenis kerusakan</span>
-                <b>{result.category}</b>
+                <span>Damage type</span>
+                <b>{reportCategoryLabel(result.category)}</b>
               </div>
               <div>
-                <span>Tingkat kerusakan</span>
-                <b>{result.severity.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase())}</b>
+                <span>Damage severity</span>
+                <b>{severityLabels[result.severity] ?? "Undetermined"}</b>
               </div>
               <div>
-                <span>Prioritas penanganan</span>
+                <span>Repair priority</span>
                 <b>
                   {(
                     {
-                      low: "Rendah",
-                      medium: "Sedang",
-                      high: "Tinggi",
-                      urgent: "Darurat",
-                      unknown: "Belum dapat ditentukan",
+                      low: "Low",
+                      medium: "Medium",
+                      high: "High",
+                      urgent: "Urgent",
+                      unknown: "Undetermined",
                     } as Record<string, string>
-                  )[result.priority] || "Belum dapat ditentukan"}
+                  )[result.priority] || "Undetermined"}
                 </b>
               </div>
             </div>

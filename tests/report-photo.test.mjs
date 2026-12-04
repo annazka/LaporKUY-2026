@@ -22,6 +22,6 @@ test('equal timestamps use the same descending ID tie-break as the database',()=
 test('photo URLs change with report state/update and alt text describes the actual phase',()=>{
  assert.notEqual(reportPhotoUrl(report),reportPhotoUrl({...report,status:'in_progress'}));
  assert.notEqual(reportPhotoUrl(report),reportPhotoUrl({...report,last_update_at:'2026-10-31T08:00:00Z'}));
- assert.match(reportPhotoAlt(report),/^Hasil perbaikan:/);assert.match(reportPhotoAlt({...report,status:'in_progress'}),/^Kondisi kerusakan:/);
+ assert.match(reportPhotoAlt(report),/^Completed repair:/);assert.match(reportPhotoAlt({...report,status:'in_progress'}),/^Original damage:/);
  assert.equal(usesRepairPhoto('awaiting_confirmation'),true);
 });

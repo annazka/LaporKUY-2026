@@ -28,7 +28,7 @@ export function getUrgency(report: any, now = new Date()) {
   if (report?.status === 'completed') {
     return {
       key: 'completed' as const,
-      label: 'Sudah selesai',
+      label: 'Completed',
       color: '#64748b',
       bg: 'rgba(100, 116, 139, 0.16)',
       border: 'rgba(100, 116, 139, 0.45)',
@@ -45,7 +45,7 @@ export function getUrgency(report: any, now = new Date()) {
   ) {
     return {
       key: 'urgent' as const,
-      label: 'Sangat Darurat',
+      label: 'Critical',
       color: '#ef4444',
       bg: 'rgba(239, 68, 68, 0.16)',
       border: 'rgba(239, 68, 68, 0.45)',
@@ -56,7 +56,7 @@ export function getUrgency(report: any, now = new Date()) {
   if (report?.priority === 'medium') {
     return {
       key: 'medium' as const,
-      label: 'Sedang',
+      label: 'Medium',
       color: '#eab308',
       bg: 'rgba(234, 179, 8, 0.16)',
       border: 'rgba(234, 179, 8, 0.45)',
@@ -66,7 +66,7 @@ export function getUrgency(report: any, now = new Date()) {
 
   return {
     key: 'low' as const,
-    label: 'Rendah',
+    label: 'Low',
     color: '#10b981',
     bg: 'rgba(16, 185, 129, 0.16)',
     border: 'rgba(16, 185, 129, 0.45)',
@@ -76,13 +76,13 @@ export function getUrgency(report: any, now = new Date()) {
 
 function formatStatusLabel(status: string) {
   const map: Record<string, string> = {
-    submitted: 'Verifikasi baru',
-    verified: 'Terverifikasi',
-    scheduled: 'Terjadwal',
-    in_progress: 'Dalam perbaikan',
-    awaiting_confirmation: 'Menunggu konfirmasi',
-    completed: 'Sudah selesai',
-    rejected: 'Ditolak',
+    submitted: 'New verification',
+    verified: 'Verified',
+    scheduled: 'Scheduled',
+    in_progress: 'Repair in progress',
+    awaiting_confirmation: 'Awaiting confirmation',
+    completed: 'Completed',
+    rejected: 'Rejected',
   };
   return map[status] || status;
 }
@@ -166,10 +166,10 @@ export function PetaKendali({
     try {
       const label =
         newPriority === 'urgent'
-          ? 'Darurat'
+          ? 'Urgent'
           : newPriority === 'medium'
-            ? 'Sedang'
-            : 'Rendah';
+            ? 'Medium'
+            : 'Low';
 
       const response = await fetch('/api/operator', {
         method: 'POST',
@@ -178,12 +178,12 @@ export function PetaKendali({
           id: targetId,
           action: 'priority',
           priority: newPriority,
-          message: `Tingkat urgensi diubah menjadi ${label} melalui Peta Kendali.`,
+          message: `Urgency changed to ${label} from the operations map.`,
         }),
       });
       const result = await response.json();
       if (!response.ok) {
-        throw new Error(result.error || 'Gagal menyimpan tingkat urgensi.');
+        throw new Error(result.error || 'Could not save the urgency level.');
       }
       router.refresh();
     } catch (err) {
@@ -198,7 +198,7 @@ export function PetaKendali({
         )
       );
       setPriorityError(
-        err instanceof Error ? err.message : 'Gagal menyimpan tingkat urgensi.'
+        err instanceof Error ? err.message : 'Could not save the urgency level.'
       );
     } finally {
       setSavingPriority(false);
@@ -236,7 +236,7 @@ export function PetaKendali({
 
       setMapReady(true);
     }).catch(() => {
-      if (isMounted) setMapError('Peta belum dapat dimuat. Data laporan tetap tersedia.');
+      if (isMounted) setMapError('The map could not load. You can still view report data.');
     });
 
     return () => {
@@ -346,35 +346,35 @@ export function PetaKendali({
 
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
         <button className={`lk-filter-btn ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
-          Semua titik
+          All locations
         </button>
         <button className={`lk-filter-btn ${filter === 'urgent' ? 'active' : ''}`} onClick={() => setFilter('urgent')}>
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444' }} />
-          Sangat Darurat
+          Critical
         </button>
         <button className={`lk-filter-btn ${filter === 'medium' ? 'active' : ''}`} onClick={() => setFilter('medium')}>
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#eab308' }} />
-          Sedang
+          Medium
         </button>
         <button className={`lk-filter-btn ${filter === 'low' ? 'active' : ''}`} onClick={() => setFilter('low')}>
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981' }} />
-          Rendah
+          Low
         </button>
         <button className={`lk-filter-btn ${filter === 'new' ? 'active' : ''}`} onClick={() => setFilter('new')}>
-          Verifikasi baru
+          New verification
         </button>
         <button className={`lk-filter-btn ${filter === 'completed' ? 'active' : ''}`} onClick={() => setFilter('completed')}>
-          Sudah selesai
+          Completed
         </button>
       </div>
 
       <div className="lk-map-grid">
         <div style={{ background: '#121212', border: '1px solid #262626', borderRadius: '16px', overflow: 'hidden', position: 'relative' }}>
-          <div ref={mapContainerRef} role="region" aria-label="Peta kendali laporan Jakarta" style={{ height: '540px', width: '100%' }} />
+          <div ref={mapContainerRef} role="region" aria-label="Jakarta operations map" style={{ height: '540px', width: '100%' }} />
           {(mapError || tileState.error || tileState.loading) && (
             <div role={mapError || tileState.error ? 'alert' : 'status'} style={{position:'absolute',top:14,left:14,right:14,zIndex:500,background:'#171717',border:'1px solid #404040',borderRadius:10,padding:12,fontSize:14}}>
-              <p style={{margin:0}}>{mapError || tileState.error || 'Memuat peta…'}</p>
-              {(mapError || tileState.error) && <button type="button" className="lk-filter-btn" style={{marginTop:8,fontSize:14}} onClick={() => mapError ? setMapAttempt(value => value + 1) : setTileAttempt(value => value + 1)}>Coba lagi</button>}
+              <p style={{margin:0}}>{mapError || tileState.error || 'Loading map…'}</p>
+              {(mapError || tileState.error) && <button type="button" className="lk-filter-btn" style={{marginTop:8,fontSize:14}} onClick={() => mapError ? setMapAttempt(value => value + 1) : setTileAttempt(value => value + 1)}>Try again</button>}
             </div>
           )}
           <div
@@ -396,7 +396,7 @@ export function PetaKendali({
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <i style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} />
-              Merah: Sangat Darurat
+              Red: Critical
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <i style={{ width: 8, height: 8, borderRadius: '50%', background: '#eab308', display: 'inline-block' }} />
@@ -421,7 +421,7 @@ export function PetaKendali({
               </span>
               {isReportOverdue && (
                 <span style={{ background: 'rgba(239, 68, 68, 0.16)', color: '#fca5a5', border: '1px solid rgba(239, 68, 68, 0.45)', padding: '4px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 600 }}>
-                  Melewati target
+                  Overdue
                 </span>
               )}
               {!isCompletedReport && (
@@ -450,12 +450,12 @@ export function PetaKendali({
             {!isCompletedReport && selectedReport.status !== 'rejected' && (
               <div style={{ marginBottom: '16px' }}>
                 <div style={{ fontSize: '11px', color: '#8a8a8a', marginBottom: '6px' }}>
-                  {savingPriority ? 'Menyimpan tingkat urgensi...' : 'Ubah Tingkat Urgensi:'}
+                  {savingPriority ? 'Saving urgency…' : 'Change urgency:'}
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
-                  <button type="button" disabled={savingPriority} onClick={() => handlePriorityChange('urgent')} style={{ padding: '6px', borderRadius: '7px', fontSize: '11px', fontWeight: 600, cursor: savingPriority ? 'wait' : 'pointer', opacity: savingPriority ? 0.65 : 1, background: storedPriorityKey === 'urgent' ? 'rgba(239,68,68,0.2)' : '#1a1a1a', color: '#f87171', border: storedPriorityKey === 'urgent' ? '1px solid #ef4444' : '1px solid #262626' }}>🔴 Darurat</button>
-                  <button type="button" disabled={savingPriority} onClick={() => handlePriorityChange('medium')} style={{ padding: '6px', borderRadius: '7px', fontSize: '11px', fontWeight: 600, cursor: savingPriority ? 'wait' : 'pointer', opacity: savingPriority ? 0.65 : 1, background: storedPriorityKey === 'medium' ? 'rgba(234,179,8,0.2)' : '#1a1a1a', color: '#facc15', border: storedPriorityKey === 'medium' ? '1px solid #eab308' : '1px solid #262626' }}>🟡 Sedang</button>
-                  <button type="button" disabled={savingPriority} onClick={() => handlePriorityChange('low')} style={{ padding: '6px', borderRadius: '7px', fontSize: '11px', fontWeight: 600, cursor: savingPriority ? 'wait' : 'pointer', opacity: savingPriority ? 0.65 : 1, background: storedPriorityKey === 'low' ? 'rgba(16,185,129,0.2)' : '#1a1a1a', color: '#34d399', border: storedPriorityKey === 'low' ? '1px solid #10b981' : '1px solid #262626' }}>🟢 Rendah</button>
+                  <button type="button" disabled={savingPriority} onClick={() => handlePriorityChange('urgent')} style={{ padding: '6px', borderRadius: '7px', fontSize: '11px', fontWeight: 600, cursor: savingPriority ? 'wait' : 'pointer', opacity: savingPriority ? 0.65 : 1, background: storedPriorityKey === 'urgent' ? 'rgba(239,68,68,0.2)' : '#1a1a1a', color: '#f87171', border: storedPriorityKey === 'urgent' ? '1px solid #ef4444' : '1px solid #262626' }}>🔴 Urgent</button>
+                  <button type="button" disabled={savingPriority} onClick={() => handlePriorityChange('medium')} style={{ padding: '6px', borderRadius: '7px', fontSize: '11px', fontWeight: 600, cursor: savingPriority ? 'wait' : 'pointer', opacity: savingPriority ? 0.65 : 1, background: storedPriorityKey === 'medium' ? 'rgba(234,179,8,0.2)' : '#1a1a1a', color: '#facc15', border: storedPriorityKey === 'medium' ? '1px solid #eab308' : '1px solid #262626' }}>🟡 Medium</button>
+                  <button type="button" disabled={savingPriority} onClick={() => handlePriorityChange('low')} style={{ padding: '6px', borderRadius: '7px', fontSize: '11px', fontWeight: 600, cursor: savingPriority ? 'wait' : 'pointer', opacity: savingPriority ? 0.65 : 1, background: storedPriorityKey === 'low' ? 'rgba(16,185,129,0.2)' : '#1a1a1a', color: '#34d399', border: storedPriorityKey === 'low' ? '1px solid #10b981' : '1px solid #262626' }}>🟢 Low</button>
                 </div>
                 {priorityError && (
                   <p role="alert" style={{ color: '#f87171', fontSize: '11px', margin: '8px 0 0 0' }}>
@@ -467,11 +467,11 @@ export function PetaKendali({
 
             <div style={{ borderTop: '1px solid #262626', paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px', marginBottom: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#a3a3a3' }}>Dukungan warga</span>
-                <strong style={{ color: '#ffffff' }}>{(selectedReport.support_count ?? 0) + 1} pelapor</strong>
+                <span style={{ color: '#a3a3a3' }}>Resident support</span>
+                <strong style={{ color: '#ffffff' }}>{(selectedReport.support_count ?? 0) + 1} reporters</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#a3a3a3' }}>Progres</span>
+                <span style={{ color: '#a3a3a3' }}>Progress</span>
                 <strong style={{ color: '#ffffff' }}>{selectedReport.progress ?? 0}%</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -485,12 +485,12 @@ export function PetaKendali({
               onClick={() => onManageReport?.(selectedReport)}
               style={{ width: '100%', background: '#f5f5f5', color: '#0a0a0a', border: 'none', borderRadius: '10px', padding: '12px', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }}
             >
-              Kelola laporan
+              Manage report
             </button>
           </div>
         ) : (
           <div style={{ background: '#121212', border: '1px solid #262626', borderRadius: '16px', padding: '22px', color: '#a3a3a3', fontSize: '13px' }}>
-            {items.length === 0 ? 'Belum ada laporan yang dimuat.' : 'Tidak ada titik untuk filter ini.'}
+            {items.length === 0 ? 'No reports loaded.' : 'No locations match this filter.'}
           </div>
         )}
       </div>
