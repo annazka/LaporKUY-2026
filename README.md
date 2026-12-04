@@ -1,86 +1,86 @@
 # LaporKUY!
 
-LaporKUY! adalah website untuk melaporkan kerusakan infrastruktur di Jakarta melalui foto dan lokasi, lalu memantau status serta progres penanganannya sampai selesai. AI membantu menganalisis foto dan mengenali laporan kerusakan yang sama, sementara pelapor dapat mengumpulkan poin untuk ditukar dengan voucher simulasi.
+LaporKUY! is a website for reporting infrastructure damage in Jakarta with a photo and location, then tracking its status and repair progress through completion. AI helps analyze photos and identify reports of the same damage. Reporters can earn points and redeem them for demo vouchers.
 
 **Website:** [laporkuy.online](https://laporkuy.online)
 
-**Tahap:** First Draft Submission — MIA 2026
+**Stage:** First Draft Submission — MIA 2026
 
 ## Tech stack
 
-| Bagian | Teknologi |
+| Area | Technology |
 | --- | --- |
-| Frontend dan API | Next.js 16 (App Router), React 19, TypeScript |
-| Tampilan | CSS, Tailwind CSS 4, Lucide |
-| Autentikasi | Supabase Auth |
-| Database dan penyimpanan foto | Supabase PostgreSQL dan Storage |
-| Analisis dan perbandingan foto | Google Gemini API |
-| Peta | Leaflet dan OpenStreetMap |
-| Pengolahan gambar | Sharp |
+| Frontend and API | Next.js 16 (App Router), React 19, TypeScript |
+| Styling and icons | CSS, Tailwind CSS 4, Lucide |
+| Authentication | Supabase Auth |
+| Database and photo storage | Supabase PostgreSQL and Storage |
+| Photo analysis and comparison | Google Gemini API |
+| Maps | Leaflet and OpenStreetMap |
+| Image processing | Sharp |
 | Hosting | Vercel |
 
-## Cara menjalankan project
+## Run the project locally
 
-### 1. Clone dan instal dependensi
+### 1. Clone the repository and install dependencies
 
-Siapkan **Node.js 22.13 atau lebih baru**, npm, proyek Supabase, dan API key Google Gemini untuk fitur AI.
+You’ll need **Node.js 22.13 or later**, npm, a Supabase project, and a Google Gemini API key for AI features.
 
 ```bash
-git clone https://github.com/annazka/LaporinKUY.git
-cd LaporinKUY
+git clone https://github.com/annazka/LaporKUY-2026.git
+cd LaporKUY-2026
 npm install
 ```
 
-### 2. Atur environment
+### 2. Configure the environment
 
-Buat file `.env.local` di direktori utama project:
+Create an `.env.local` file in the project root.
 
 ```dotenv
 SUPABASE_URL=https://PROJECT_ID.supabase.co
-SUPABASE_PUBLISHABLE_KEY=ISI_PUBLISHABLE_KEY_SUPABASE
-GEMINI_API_KEY=ISI_API_KEY_GEMINI
-GEMINI_MODEL=ISI_NAMA_MODEL_GEMINI
+SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+GEMINI_MODEL=YOUR_GEMINI_MODEL_NAME
 ```
 
-Ganti nilai contoh dengan konfigurasi proyek sendiri. Pilih model Gemini yang mendukung input gambar dan tersedia untuk API key tersebut. Semua variabel digunakan di server; jangan menambahkan API key atau file `.env.local` ke GitHub.
+Replace the placeholders with your project’s values. Choose a Gemini model that supports image input and is available to your API key. The server reads these variables. Keep API keys and `.env.local` out of GitHub.
 
-### 3. Siapkan Supabase
+### 3. Set up Supabase
 
-- Untuk database baru, jalankan file SQL di [`supabase/migrations`](supabase/migrations) sesuai urutan nama file. Jangan menjalankan ulang migrasi awal pada database yang sudah terpasang.
-- Pada **Authentication → URL Configuration**, tambahkan `http://localhost:3000/auth/confirm` dan `http://localhost:3000/auth/reset` ke Redirect URLs untuk pengujian lokal.
-- Template email tersedia di [`supabase/templates`](supabase/templates) dan perlu dipasang melalui pengaturan email Supabase. Sesuaikan domain pada template dengan lingkungan pengujian.
-- Pendaftaran umum membuat akun warga. Untuk menguji dashboard operator, tetapkan role `operator` melalui pengelola Supabase; lihat [`docs/setup-admin-account.sql`](docs/setup-admin-account.sql). Tidak ada password admin bawaan dalam kode.
+- For a new database, run the SQL files in [`supabase/migrations`](supabase/migrations) in filename order. Skip the initial migration if it has already been applied.
+- In **Authentication → URL Configuration**, add `http://localhost:3000/auth/confirm` and `http://localhost:3000/auth/reset` to **Redirect URLs** for local testing.
+- Install the email templates from [`supabase/templates`](supabase/templates) in the Supabase email settings. Update the domain in the templates to match your test environment.
+- Public sign-up creates a resident account. To test the operator dashboard, assign the `operator` role through Supabase. See [`docs/setup-admin-account.sql`](docs/setup-admin-account.sql). The code includes no default admin password.
 
-### 4. Jalankan
+### 4. Start the app
 
 ```bash
 npm run dev
 ```
 
-Buka **http://localhost:3000**. Analisis foto dan pengiriman laporan memerlukan konfigurasi Supabase serta Gemini yang valid.
+Open **http://localhost:3000**. Photo analysis and report submission require valid Supabase and Gemini configuration.
 
-Untuk build produksi lokal:
+To run a production build locally, use these commands.
 
 ```bash
 npm run build
 npm start
 ```
 
-## Progres saat ini
+## Current progress
 
-Versi awal sudah memiliki alur pelaporan warga dan penanganan operator:
+The first version covers resident reporting and operator workflows.
 
-- **Landing page:** tentang LaporKUY!, cara kerja interaktif, foto laporan, peta Jakarta, ringkasan laporan, voucher, FAQ, dan footer. Latar video berganti mengikuti waktu Jakarta.
-- **Akun warga:** daftar, konfirmasi email, masuk, lupa/reset kata sandi, dashboard, laporan saya, dan saldo poin.
-- **Pembuatan laporan:** unggah foto, kategori dan deskripsi otomatis dari AI, serta pemilihan lokasi melalui pin peta yang bisa digeser atau GPS.
-- **Penggabungan laporan:** kategori sama, jarak maksimal 25 meter, dan perbandingan AI yang menunjukkan kerusakan fisik yang sama. Kontribusi akun berbeda dihitung sebagai upvote; akun yang sama dihitung satu kali per kasus.
-- **Pemantauan:** status laporan, jadwal, progres, riwayat perubahan target, dan foto hasil perbaikan terbaru. Pelapor dapat mengonfirmasi hasil atau meminta pemeriksaan ulang.
-- **Dashboard operator:** ringkasan, antrean penanganan, verifikasi laporan, peta kendali, pembaruan progres dengan bukti foto, pengelolaan voucher, dan audit aktivitas.
-- **Poin dan voucher:** saldo, katalog dengan filter, dan alur penukaran untuk pengujian.
+- **Landing page** with an introduction to LaporKUY!, an interactive walkthrough, report photos, a Jakarta map, report summaries, vouchers, an FAQ, and a footer. The background video changes with the time in Jakarta.
+- **Resident accounts** with sign-up, email confirmation, sign-in, password recovery, a dashboard, a personal report list, and a point balance.
+- **Report submission** with photo uploads, an AI-generated category and description, and location selection using a draggable map pin or GPS.
+- **Duplicate report matching** based on the same category, a distance of up to 25 meters, and an AI photo comparison that identifies the same physical damage. Contributions from additional accounts count as upvotes. Each account counts once per case.
+- **Repair tracking** with statuses, schedules, progress updates, target-date history, and the latest repair photo. Reporters can confirm the repair or request another inspection.
+- **Operator dashboard** with an overview, a repair queue, report verification, an operations map, photo-backed progress updates, voucher management, and an audit log.
+- **Points and vouchers** with a balance, a filterable catalog, and a demo redemption flow.
 
-Project masih berupa **prototipe**. Hasil AI tetap diverifikasi operator; penanganan dalam aplikasi belum merupakan integrasi resmi dengan pemerintah. Poin dan voucher masih **simulasi**, belum berlaku sebagai tiket atau manfaat nyata.
+LaporKUY! is a **prototype**. Operators verify AI results. The app has no official government integration. Points and vouchers are for demonstration and have no real-world value.
 
-## Pemeriksaan kode
+## Code checks
 
 ```bash
 npm run typecheck
@@ -88,8 +88,8 @@ npm test
 npm run build
 ```
 
-Pengujian SQL dalam direktori [`tests`](tests) dijalankan terpisah dan hanya pada database pengembangan yang diizinkan untuk pengujian.
+Run the SQL tests in [`tests`](tests) separately against an authorized development database.
 
-## Alur pengembangan
+## Development workflow
 
-Perubahan dikembangkan di branch **`uji-coba`** dan ditinjau melalui preview sebelum digabung ke **`main`** untuk produksi. Panduan tampilan dan interaksi dicatat di [`DESIGN.md`](DESIGN.md).
+Develop changes on **`uji-coba`** and review them in a preview before merging into **`main`** for production. For design and interaction guidelines, see [`DESIGN.md`](DESIGN.md).
