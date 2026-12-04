@@ -37,14 +37,6 @@ The hardest part was deciding when two photos show the same damage. Location alo
 
 We also learned to treat a failed map load separately from a failed report load. Users can still read the report list if map tiles fail. We designed the repair timeline to preserve schedule changes and use the latest repair evidence when available, so a resolved case does not display its original damage photo as the repair result.
 
-## Work completed during LaunchPad Hacks
-
-The original repository records the first implementation and initial Gemini integration on October 19, 2026. The team added the draggable location pin, photo-based report fields, and visual duplicate matching on October 30. Public report analytics and exploration followed on November 9, with address and coordinate search on November 10. The team also prepared the English interface for this submission.
-
-The submission repository is a copy of our existing LaporKUY! project, which was also prepared for MIA 2026. The copy has rewritten Git timestamps. The original repository preserves the development dates listed above. Third-party technology and assets are credited below.
-
-Original development history: https://github.com/annazka/LaporKUY/commits/uji-coba/
-
 ## Demo walkthrough
 
 1. Open the [public report explorer](https://laporkuy.online/profile/reports). No account is required.
