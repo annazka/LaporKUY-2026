@@ -1,0 +1,14 @@
+{
+  "application_id": "00000000-0000-0000-0000-000000000000",
+  "base_url": "https://your-laporkuy-staging.vercel.app",
+  "actions": {
+    "open_circuit_breaker": {
+      "apply_path": "/api/sentinelx/apply",
+      "rollback_path": "/api/sentinelx/rollback",
+      "checks": [
+        {"name":"public_homepage","category":"functionality","path":"/","expected_status":200},
+        {"name":"guarded_probe","category":"security","path":"/api/sentinelx/probe","expected_status":503,"expected_json":{"error":"sentinelx_safeguard_active"}}
+      ]
+    }
+  }
+}
