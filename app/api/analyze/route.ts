@@ -1,3 +1,4 @@
+import { getSentinelXBreaker } from "@/lib/sentinelx.mjs";
 import { NextResponse } from "next/server";
 import { authorize } from "@/lib/http";
 import { GeminiError } from "@/lib/gemini.mjs";
@@ -24,14 +25,16 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const result = await analysis.run(
-      user.id,
-      bytes,
-      file.type,
-      { signal },
-    );
-    return NextResponse.json({...result,report_token:issueReportDraft(user.id,bytes,file.type,result)}, {
-      headers: { "Cache-Control": "no-store" },
+    return await getSentinelXBreaker().guard(async () => {
+      const result = await analysis.run(
+        user.id,
+        bytes,
+        file.type,
+        { signal },
+      );
+      return NextResponse.json({...result,report_token:issueReportDraft(user.id,bytes,file.type,result)}, {
+        headers: { "Cache-Control": "no-store" },
+      });
     });
   } catch (e) {
     if (e instanceof GeminiError)
